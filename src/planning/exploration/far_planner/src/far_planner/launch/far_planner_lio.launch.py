@@ -25,7 +25,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     far_share = get_package_share_directory("far_planner")
-    config_yaml = os.path.join(far_share, "config", "default.yaml")
+    config_yaml = os.path.join(far_share, "config", "lio_sim.yaml")
 
     use_sim_time = LaunchConfiguration("use_sim_time", default="true")
 
@@ -33,7 +33,7 @@ def generate_launch_description():
         "use_sim_time", default_value="true")
 
     # FAR Planner 全局规划节点（可见图）
-    # robot_dim 已按 simple_car 调小为 0.4（原 0.8 为 CMU 大车值）。
+    # base_footprint odometry is near ground: use the dedicated height convention.
     far_node = Node(
         package="far_planner",
         executable="far_planner",

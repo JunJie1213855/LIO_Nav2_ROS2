@@ -448,7 +448,7 @@ Visualization Manager:
         updating_vertex: false
         vertex_angle: false
         vertices_matches: false
-        visibility_edge: false
+        visibility_edge: true
       Topic:
         Depth: 5
         Durability Policy: Volatile
