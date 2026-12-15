@@ -1,13 +1,13 @@
 #include "relocalization/registration.h"
 
+#include <limits>
+
 using namespace kiss_matcher;
 
 GlobalRegistration::GlobalRegistration(const RegistrationConfig &config, const rclcpp::Logger &logger)
     : config_(config), logger_(logger) {
-  config_.matcher_config_ = kiss_matcher::KISSMatcherConfig(config_.voxel_res_, false);
 
   auto &gc          = config_.gicp_config_;
-  gc.max_corr_dist_ = config_.voxel_res_ * gc.scale_factor_for_corr_dist_;
 
   coarse_aligned_.reset(new pcl::PointCloud<PointType>());
   aligned_.reset(new pcl::PointCloud<PointType>());
@@ -19,7 +19,10 @@ GlobalRegistration::GlobalRegistration(const RegistrationConfig &config, const r
   local_reg_handler_->setCorrespondenceRandomness(gc.correspondence_randomness_);
   local_reg_handler_->setMaxCorrespondenceDistance(gc.max_corr_dist_);
   local_reg_handler_->setVoxelResolution(config.voxel_res_);
-  local_reg_handler_->setRegistrationType("VGICP");  // "VGICP" or "GICP"
+  local_reg_handler_->setRegistrationType(gc.algorithm_);
+  local_reg_handler_->setMaximumIterations(gc.max_num_iter_);
+  local_reg_handler_->setTransformationEpsilon(gc.translation_epsilon_);
+  local_reg_handler_->setRotationEpsilon(gc.rotation_epsilon_);
 }
 
 GlobalRegistration::~GlobalRegistration() {}
@@ -28,6 +31,9 @@ RegOutput GlobalRegistration::icpAlignment(const pcl::PointCloud<PointType> &src
                                     const pcl::PointCloud<PointType> &tgt) {
   RegOutput reg_output;
   aligned_->clear();
+  if (src.empty() || tgt.empty()) {
+    return reg_output;
+  }
   // merge subkeyframes before ICP
   pcl::PointCloud<PointType>::Ptr src_cloud(new pcl::PointCloud<PointType>());
   pcl::PointCloud<PointType>::Ptr tgt_cloud(new pcl::PointCloud<PointType>());
@@ -46,11 +52,18 @@ RegOutput GlobalRegistration::icpAlignment(const pcl::PointCloud<PointType> &src
 
   // NOTE(hlim): fine_T_coarse
   reg_output.pose_ = local_reg_handler_->getFinalTransformation().cast<double>();
-  // if matchness overlapness is over than threshold,
-  // that means the registration result is likely to be sufficiently overlapped
-  if (overlapness > config_.gicp_config_.overlap_threshold_) {
+  const auto & gc = config_.gicp_config_;
+  const double mean_error = local_reg_result.num_inliers > 0
+    ? local_reg_result.error / local_reg_result.num_inliers
+    : std::numeric_limits<double>::infinity();
+  reg_output.is_converged_ = local_reg_result.converged;
+  if (local_reg_result.num_inliers >= static_cast<size_t>(gc.min_inliers_) &&
+      overlapness > gc.overlap_threshold_ &&
+      (!gc.require_convergence_ || local_reg_result.converged) &&
+      (gc.max_mean_error_ < 0.0 || mean_error <= gc.max_mean_error_) &&
+      reg_output.pose_.allFinite()) {
     reg_output.is_valid_     = true;
-    reg_output.is_converged_ = true;
+
 
   }
   if (config_.verbose_) {
@@ -73,6 +86,11 @@ RegOutput GlobalRegistration::coarseToFineAlignment(const pcl::PointCloud<PointT
                                              const pcl::PointCloud<PointType> &tgt) {
   RegOutput reg_output;
   coarse_aligned_->clear();
+  if (src.empty() || tgt.empty()) {
+    return reg_output;
+  }
+  // Reset the previous solver result before matching another cloud.
+  global_reg_handler_->resetSolver();
 
   const auto &src_vec = convertCloudToVec(src);
   const auto &tgt_vec = convertCloudToVec(tgt);
@@ -87,6 +105,9 @@ RegOutput GlobalRegistration::coarseToFineAlignment(const pcl::PointCloud<PointT
 
   const size_t num_inliers      = global_reg_handler_->getNumFinalInliers();
   reg_output.num_final_inliers_ = num_inliers;
+  const size_t num_correspondences = global_reg_handler_->getFinalCorrespondences().size();
+  const double inlier_ratio = num_correspondences > 0
+    ? static_cast<double>(num_inliers) / num_correspondences : 0.0;
   if (config_.verbose_) {
     if (num_inliers > config_.num_inliers_threshold_) {
       RCLCPP_INFO(logger_,
@@ -99,13 +120,20 @@ RegOutput GlobalRegistration::coarseToFineAlignment(const pcl::PointCloud<PointT
     }
   }
 
+  if (config_.verbose_) {
+    RCLCPP_INFO(logger_, "KISS inliers=%zu, correspondences=%zu, ratio=%.3f",
+      num_inliers, num_correspondences, inlier_ratio);
+  }
+
   // NOTE(hlim): A small number of inliers suggests that the initial alignment may have failed,
   // so fine alignment is meaningless.
-  if (!solution.valid || num_inliers < config_.num_inliers_threshold_) {
+  if (!solution.valid || num_inliers < config_.num_inliers_threshold_ ||
+      inlier_ratio < config_.min_inlier_ratio_) {
     return reg_output;
   } else {
     const auto &fine_output = icpAlignment(*coarse_aligned_, tgt);
     reg_output              = fine_output;
+    reg_output.num_final_inliers_ = num_inliers;
     reg_output.pose_        = fine_output.pose_ * coarse_alignment;
 
   }

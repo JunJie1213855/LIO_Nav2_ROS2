@@ -65,6 +65,17 @@ private:
   int num_threads_;
   int num_neighbors_;
   double max_dist_sq_;
+  std::string tracking_algorithm_;
+  double tracking_voxel_resolution_;
+  int tracking_max_iterations_;
+  int tracking_min_inliers_;
+  double tracking_min_inlier_ratio_;
+  double tracking_max_mean_error_;
+  double tracking_translation_epsilon_;
+  double tracking_rotation_epsilon_;
+  double registration_period_;
+  double transform_period_;
+  double transform_time_offset_;
   double voxel_resolution_;
   std::vector<double> init_pose_;
 
@@ -88,7 +99,7 @@ private:
   pcl::PointCloud<pcl::PointCovariance>::Ptr source_;
 
   std::shared_ptr<small_gicp::KdTree<pcl::PointCloud<pcl::PointCovariance>>> target_tree_;
-  std::shared_ptr<small_gicp::KdTree<pcl::PointCloud<pcl::PointCovariance>>> source_tree_;
+  std::shared_ptr<small_gicp::GaussianVoxelMap> target_voxelmap_;
 
   std::shared_ptr<
     small_gicp::Registration<small_gicp::GICPFactor, small_gicp::ParallelReductionOMP>>

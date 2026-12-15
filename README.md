@@ -222,7 +222,7 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
 ./scripts/nav2_sim.sh
 ```
 
-> 前置：已建好 `.pgm`/`.yaml` 地图（`my_nav2_launch.py` 中 `map_yaml_file` 指向它）和 `.pcd` 点云（`global_kiss_matcher_relocalization` 中 `prior_pcd_file` 指向它）。在 RViz 中用 "2D Pose Estimate" 给初始位姿，再用 "Nav2 Goal" 发目标。
+> 前置：已建好 `.pgm`/`.yaml` 地图（`my_nav2_launch.py` 中 `map_yaml_file` 指向它）和 `.pcd` 点云（`src/localization/relocalization/config/relocalization.yaml` 中 `prior_pcd_file` 指向它）。在 RViz 中用 "2D Pose Estimate" 给初始位姿，再用 "Nav2 Goal" 发目标。
 
 ### 6.2 `nav2_sim_carto.sh` — Cartographer 纯定位 + Nav2
 

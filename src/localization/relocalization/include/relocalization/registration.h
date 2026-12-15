@@ -26,12 +26,19 @@ struct GICPConfig {
   double max_corr_dist_              = 1.0;
   double scale_factor_for_corr_dist_ = 5.0;
   double overlap_threshold_          = 90.0;
+  std::string algorithm_ = "VGICP";
+  int min_inliers_ = 0;
+  double max_mean_error_ = -1.0;
+  double translation_epsilon_ = 5e-4;
+  double rotation_epsilon_ = 2e-3;
+  bool require_convergence_ = false;
 };
 
 struct RegistrationConfig {
   bool verbose_                    = false;
   bool enable_global_registration_ = true;
   size_t num_inliers_threshold_    = 100;
+  double min_inlier_ratio_ = 0.0;
   double voxel_res_                = 0.1;
   GICPConfig gicp_config_;
   KISSMatcherConfig matcher_config_;

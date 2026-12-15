@@ -268,7 +268,7 @@ Before navigation, check the map paths:
 ```bash
 cd ~/Lidar_nav2_ws
 vim src/me_nav2_bringup/launch/my_nav2_launch.py
-vim src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py
+vim src/localization/relocalization/config/relocalization.yaml
 ```
 
 Confirm the following:

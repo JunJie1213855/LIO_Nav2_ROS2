@@ -52,6 +52,6 @@ rclcpp_components_register_node(relocalization_component
 )
 
 install(TARGETS relocalization_component LIBRARY DESTINATION lib)
-install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
 install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 ament_package()

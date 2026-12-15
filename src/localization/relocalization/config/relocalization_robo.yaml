@@ -1,0 +1,71 @@
+/**:
+  ros__parameters:
+    # PCD and frames. launch resolves package-share substitutions before starting the node.
+    prior_pcd_file: "$(find-pkg-share nav2_planner_bringup)/pcd/robo_map.pcd"
+    input_cloud_topic: /registered_scan
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_footprint
+    lidar_frame: livox_frame
+    robot_base_frame: base_footprint
+    use_sim_time: true
+    init_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # x y z [m], roll pitch yaw [rad]
+
+    # Initialization and recovery state machine.
+    use_global_initialization: true
+    use_kiss_recovery: true
+    verify_kiss_with_gicp: true
+    gicp_max_consecutive_failures: 2
+    recovery_min_points: 1000
+    recovery_cooldown_sec: 2.0
+
+    registration_period: 0.5       # wall-clock seconds between registration attempts
+    transform_period: 0.05         # wall-clock seconds between TF publications
+    transform_time_offset: 0.1     # TF timestamp offset from the latest scan, seconds
+    loop.verbose: true
+
+    kiss_matcher:
+      voxel_resolution: 0.25       # source/map downsampling and feature scale, meters
+      min_inliers: 3               # minimum final translation inliers
+      min_inlier_ratio: 0.0        # final inliers / post-ROBIN correspondences, [0, 1]
+      use_quatro: false           # false = full 3D rotation, true = QUATRO
+      robin_mode: max_core        # max_core, max_clique, or "None" (tuple filtering)
+      max_correspondences: 5000
+      use_ratio_test: true        # descriptor matching ratio test
+      tuple_scale: 0.95
+      linearity_threshold: 1.0    # 1.0 disables linearity filtering
+      normal_radius_gain: 3.0     # normal radius = gain * voxel_resolution
+      fpfh_radius_gain: 5.0       # feature radius = gain * voxel_resolution
+      robin_noise_bound_gain: 1.0
+      solver_noise_bound_gain: 0.75  # must be <= robin_noise_bound_gain
+      clamp_noise_bounds: true   # clamp noise bounds to 1 meter
+
+    small_gicp:
+      num_threads: 4
+      map_leaf_size: 0.25         # map downsampling voxel, meters
+      scan_leaf_size: 0.25        # tracking scan downsampling voxel, meters
+
+      refinement:                # refine the KISS-Matcher result
+        algorithm: VGICP         # GICP or VGICP
+        num_neighbors: 20        # covariance estimation neighbors, >= 5
+        max_iterations: 32
+        max_correspondence_distance: 1.25  # meters
+        min_inliers: 0
+        min_inlier_ratio: 0.8     # matched points / downsampled source points, strict >
+        max_mean_error: -1.0     # mean Mahalanobis objective per inlier, -1 disables
+        require_convergence: false  # false retains the previous overlap-only acceptance
+        translation_epsilon: 0.0005  # meters
+        rotation_epsilon: 0.002      # radians
+        # VGICP voxel resolution follows kiss_matcher.voxel_resolution.
+
+      tracking:                  # continuous tracking and recovery verification
+        algorithm: GICP          # GICP or VGICP
+        voxel_resolution: 0.25   # VGICP target voxel size, meters
+        num_neighbors: 10
+        max_iterations: 10
+        max_correspondence_distance: 1.0  # meters, internally squared for rejection
+        min_inliers: 0
+        min_inlier_ratio: 0.0     # matched points / downsampled source points, >=
+        max_mean_error: -1.0     # mean Mahalanobis objective per inlier, -1 disables
+        translation_epsilon: 0.001
+        rotation_epsilon: 0.0017453292519943296

@@ -114,7 +114,7 @@ VGICP for global initialization, then tracks with small_gicp GICP. Repeated fail
 trigger global recovery. RViz "2D Pose Estimate" supplies a manual initial pose.
 
 Configure the PCD and frames in
-`src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py`.
+`src/localization/relocalization/config/relocalization.yaml`.
 The navigation scripts `scripts/nav2_sim.sh` and `scripts/robo_nav2.sh` start this node.
 To start it independently after loading the workspace, run the following.
 
@@ -183,7 +183,7 @@ The following is an overview of selected components:
 - `src/drivers/livox_ros_driver2/config/MID360_config.json` - LiDAR network configuration
 
 **Registration configuration**
-- `src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py` - KISS-Matcher global relocalization launch parameters
+- `src/localization/relocalization/config/relocalization.yaml` - KISS-Matcher and small_gicp relocalization parameters
 
 ### 5.2 Nav2 Parameter Highlights
 
@@ -210,46 +210,19 @@ FAST-LIO is used by default. To switch to Point-LIO, comment/uncomment the corre
 
 Simulation mode replaces the Livox hardware driver with the Gazebo ray-sensor plugin and uses `get_urdf` instead of `gld_robot_description`. The LIO pipeline uses `use_sim_time=true` in simulation; Nav2 always uses `false`.
 
-### 5.5 `relocalization` Parameters
+### 5.5 Relocalization configuration
 
-The core logic of `global_relocalization_node` has two stages:
+Simulation loads `config/relocalization.yaml`, and RoboSense playback loads
+`config/relocalization_robo.yaml` under `src/localization/relocalization`.
 
-1. **Global initialization**: Accumulates `/registered_scan`, downsamples it using `voxel_resolution`, then calls KISS-Matcher `coarseToFineAlignment()` without requiring a manual initial pose.
-2. **Continuous tracking**: After successful initialization, uses the previous result as the initial guess for periodic small_gicp GICP registration, then updates and broadcasts `map` &rarr; `odom`.
+The YAML profiles configure KISS-Matcher feature extraction, ROBIN/QUATRO selection,
+inlier count and ratio, small_gicp GICP/VGICP refinement and tracking, correspondence
+distance, convergence tolerances, iteration limits, error thresholds and recovery.
 
-Common parameters:
+Both launch entries accept `params_file:=/absolute/path/to/config.yaml`.
+See the [package configuration guide](src/localization/relocalization/README.md#configuration)
+for units, ratio definitions, defaults and legacy parameter fallbacks.
 
-| Parameter | Default | Description |
-|------|--------|------|
-| `prior_pcd_file` | Prior PCD point cloud | Prior PCD map; must be set to an existing `.pcd` file |
-| `input_cloud_topic` | `registered_scan` | Current local point-cloud input; this workspace usually uses `/registered_scan` |
-| `use_global_initialization` | `true` | Whether to enable KISS-Matcher initialization without an initial guess |
-| `voxel_resolution` | `0.25` | Downsampling voxel size for the KISS-Matcher initialization stage |
-| `global_leaf_size` | `0.25` | small_gicp downsampling voxel size for the global map |
-| `registered_leaf_size` | `0.25` | small_gicp downsampling voxel size for the current scan |
-| `num_threads` | `4` | Number of small_gicp / local-registration threads |
-| `num_neighbors` | `20` | Number of neighbors for covariance estimation |
-| `max_dist_sq` | `1.0` | Maximum squared correspondence distance for GICP |
-| `map_frame` | `map` | Global map frame |
-| `odom_frame` | `odom` | LIO odometry frame |
-| `base_frame` | base_footprint | Used to query the static `base_frame` &rarr; `lidar_frame` extrinsic when loading the map |
-| `robot_base_frame` | base_footprint | Robot base frame used for RViz `/initialpose` correction |
-| `lidar_frame` | livox_frame | LiDAR frame, usually `livox_frame` in this project |
-| `init_pose` | `[0,0,0,0,0,0]` | Optional initial pose `[x,y,z,roll,pitch,yaw]` |
-
-Current workspace defaults in the launch file:
-
-```text
-prior_pcd_file: /home/pio/Nav2_3D_ws/src/bringup/nav2_planner_bringup/pcd/nav_test_4_27.pcd
-input_cloud_topic: /registered_scan
-map_frame: map
-odom_frame: odom
-base_frame: base_footprint
-robot_base_frame: base_footprint
-lidar_frame: livox_frame
-```
-
-The global initialization stage requires sufficient geometric overlap. When the robot has just started, slowly rotate in place or move a short distance so `/registered_scan` can accumulate a more complete local structure. After successful initialization, the node automatically enters continuous tracking.
 
 ## 6. ROS 2 Topics
 
@@ -289,7 +262,7 @@ killall -9 gzserver gzclient
 
 **Relocalization fails** - Confirm that the PCD file exists and is not empty. Provide an approximate initial pose in RViz with "2D Pose Estimate", and inspect the initialization log.
 
-**KISS-Matcher global relocalization keeps failing** - Check whether `/registered_scan` has data, confirm that `prior_pcd_file` points to the PCD of the current environment, ensure that the `base_footprint` &rarr; `livox_frame` TF can be queried, rotate the robot in place or move a short distance to increase accumulated point-cloud overlap, and consider increasing `voxel_resolution` to reduce memory pressure for large-map matching.
+**KISS-Matcher global relocalization keeps failing** - Check whether `/registered_scan` has data, confirm that `prior_pcd_file` points to the PCD of the current environment, ensure that the `base_footprint` &rarr; `livox_frame` TF can be queried, rotate the robot in place or move a short distance to increase accumulated point-cloud overlap, and consider increasing `kiss_matcher.voxel_resolution` to reduce memory pressure for large-map matching.
 
 **TF jitter or Nav2 pose jumps** - Check whether multiple instances of `relocalization` are running. Only one node may publish `map` &rarr; `odom` at once.
 
