@@ -28,3 +28,5 @@ ros2 launch rf2o_laser_odometry rf2o_laser_odometry.launch.py \
 ```
 
 When running alongside SRF, publish the shared odom-to-base TF from only one estimator, or select separate odometry frames. This package is planar laser odometry; IMU fusion is not implemented.
+
+Scans are processed directly in the subscription callback, so odometry and TF are published without a polling period. The legacy `freq` parameter is accepted for launch compatibility but does not throttle scan processing.

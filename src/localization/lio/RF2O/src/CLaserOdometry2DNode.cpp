@@ -83,6 +83,17 @@ void CLaserOdometry2DNode::LaserCallBack(const sensor_msgs::msg::LaserScan::Shar
 {
   if (GT_pose_initialized)
   {
+    if (!rf2o_ref.first_laser_scan &&
+        (new_scan->ranges.size() != last_scan.ranges.size() ||
+         new_scan->header.frame_id != last_scan.header.frame_id ||
+         new_scan->angle_min != last_scan.angle_min ||
+         new_scan->angle_increment != last_scan.angle_increment ||
+         rclcpp::Time(new_scan->header.stamp) <= rclcpp::Time(last_scan.header.stamp)))
+    {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                          "Ignoring changed scan geometry or non-increasing timestamp");
+      return;
+    }
     // Keep in memory the last received laser_scan
     last_scan = *new_scan;
     rf2o_ref.current_scan_time = last_scan.header.stamp;
@@ -94,6 +105,7 @@ void CLaserOdometry2DNode::LaserCallBack(const sensor_msgs::msg::LaserScan::Shar
         rf2o_ref.range_wf(i) = new_scan->ranges[i];
       // inform of new scan available
       new_scan_available = true;
+      process();  // Publish scan-stamped odometry immediately, without polling delay.
     }
     else
     {
@@ -256,15 +268,10 @@ int main(int argc, char** argv)
   rclcpp::init(argc, argv);
   auto myLaserOdomNode = std::make_shared<rf2o::CLaserOdometry2DNode>();
 
-  // set desired loop rate
-  rclcpp::Rate rate(myLaserOdomNode->freq);
-
-  // Loop
-  while (rclcpp::ok()){ 
-      rclcpp::spin_some(myLaserOdomNode);
-      myLaserOdomNode->process();
-      rate.sleep();
-  }
+  // Single-threaded scan callbacks serialize the estimator and publish its TF
+  // immediately. The legacy freq argument remains accepted for compatibility.
+  rclcpp::spin(myLaserOdomNode);
+  rclcpp::shutdown();
 
   return 0;
 }

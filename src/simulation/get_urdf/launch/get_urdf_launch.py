@@ -55,7 +55,7 @@ def launch_setup(context):
         SetEnvironmentVariable('GAZEBO_MODEL_PATH', gazebo_model_path),
 
         ExecuteProcess(
-            cmd=['gazebo', '--verbose', '-s', 'libgazebo_ros_init.so', '-s', 'libgazebo_ros_factory.so',
+            cmd=['gazebo' if LaunchConfiguration('gui').perform(context).lower() == 'true' else 'gzserver', '--verbose', '-s', 'libgazebo_ros_init.so', '-s', 'libgazebo_ros_factory.so',
                  world_path],
             output='screen'),
 
@@ -106,6 +106,8 @@ def generate_launch_description():
             'robot',
             default_value='simple_car',
             description='URDF 模型名（model/<robot>.urdf），例如 diff_robot_2d'),
+
+        DeclareLaunchArgument('gui', default_value='true', description='Show Gazebo GUI'),
 
         DeclareLaunchArgument(
             'rviz',

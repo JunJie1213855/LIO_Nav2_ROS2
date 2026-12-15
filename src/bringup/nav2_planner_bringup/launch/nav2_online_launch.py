@@ -19,7 +19,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     me_share_path = get_package_share_directory('nav2_planner_bringup')
-    params_file = os.path.join(me_share_path, 'config', 'nav2_params.yaml')
+    params_file = LaunchConfiguration('params_file')
 
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
     autostart = LaunchConfiguration('autostart', default='true')
@@ -41,7 +41,7 @@ def generate_launch_description():
         executable='planner_server',
         name='planner_server',
         output='screen',
-        parameters=[params_file],
+        parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
     controller_server = Node(
@@ -49,7 +49,7 @@ def generate_launch_description():
         executable='controller_server',
         name='controller_server',
         output='screen',
-        parameters=[params_file],
+        parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
     bt_navigator = Node(
@@ -57,7 +57,7 @@ def generate_launch_description():
         executable='bt_navigator',
         name='bt_navigator',
         output='screen',
-        parameters=[params_file],
+        parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
     behavior_server = Node(
@@ -65,7 +65,7 @@ def generate_launch_description():
         executable='behavior_server',
         name='behavior_server',
         output='screen',
-        parameters=[params_file],
+        parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
     lifecycle_manager = Node(
@@ -81,6 +81,8 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('params_file', default_value=os.path.join(
+            me_share_path, 'config', 'nav2_params.yaml')),
         declare_use_sim_time,
         declare_autostart,
         planner_server,
