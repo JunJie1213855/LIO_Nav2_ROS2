@@ -129,10 +129,7 @@ robot_state_publisher                    ← 解析 URDF 关节链 → 发布 /t
        │                                    合成 odom → base_footprint, 发布 /odom + TF
        │                                    (详见 sensor_scan_generation README 第 3.2 节)
        │
-       └──→ global_relocalization_kiss_matcher  ← 重定位时查 base_footprint → livox_frame
-            global_small_gicp_relocalization
-            global_relocalization
-            small_gicp_relocalization
+       └──→ relocalization  ← 重定位时查 base_footprint → livox_frame
 ```
 
 ### 5.2 每个节点的查询内容

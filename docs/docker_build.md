@@ -354,7 +354,7 @@ source /opt/ros/humble/setup.bash && colcon build ...
 
 ### Q2：CMake 找不到重定位依赖
 
-检查容器挂载的前缀内是否包含 `robinConfig.cmake`。TBB 由镜像的 `libtbb-dev` 提供，KISS-Matcher 和 small_gicp 则由 colcon 按包依赖顺序编译。
+检查容器挂载的前缀内是否包含 `robinConfig.cmake`。TBB 由镜像的 `libtbb-dev` 提供，relocalization 包通过 add_subdirectory 编译 third_party 内的 KISS-Matcher 和 small_gicp。
 
 ---
 

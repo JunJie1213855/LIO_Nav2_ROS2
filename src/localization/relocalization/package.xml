@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>relocalization</name>
+  <version>0.1.0</version>
+  <description>KISS-Matcher initialization and recovery with small_gicp tracking.</description>
+  <maintainer email="liyuminglyx@163.com">pio</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>tbb</depend>
+  <depend>libflann-dev</depend>
+  <depend>liblz4-dev</depend>
+  <depend>libomp-dev</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_eigen</depend>
+  <depend>pcl_conversions</depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>nav2_planner_bringup</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

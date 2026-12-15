@@ -40,7 +40,7 @@ new_win "sensor"       "ros2 launch sensor_scan_generation sensor_scan_generatio
 new_win "pc2laser"     "ros2 launch nav2_planner_bringup pointcloud_to_laserscan_launch_robo.py"
 
 # ============== KISS-Matcher 全局重定位（加载 .pcd 先验地图 → map→odom TF） ==============
-new_win "KISS+GICP"    "ros2 launch global_relocalization_kiss_matcher global_kiss_matcher_relocalization_launch_robo.py"
+new_win "KISS+GICP"    "ros2 launch relocalization global_kiss_matcher_relocalization_launch_robo.py"
 
 # ============== Nav2 导航栈（加载 .pgm 静态地图 + 规划/控制） ==============
 new_win "Nav2"         "ros2 launch nav2_planner_bringup my_nav2_launch.py"

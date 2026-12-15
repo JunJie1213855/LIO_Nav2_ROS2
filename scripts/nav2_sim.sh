@@ -43,7 +43,7 @@ new_win "pc2laser" "ros2 launch nav2_planner_bringup pointcloud_to_laserscan_lau
 
 # ==============  KISS + GICP 重定位 ==============
 #（导航模式核心：基于先验 PCD 地图重定位，发布 map->odom）
-new_win "KISS+GICP" "ros2 launch global_relocalization_kiss_matcher global_kiss_matcher_relocalization_launch.py"
+new_win "KISS+GICP" "ros2 launch relocalization global_kiss_matcher_relocalization_launch.py"
 
 # ============== Nav2 导航（使用已有地图，非 slam 模式） ==============
 # RViz 可视化（独立窗口，与 Nav2 解耦，关掉 Nav2 也不影响看地图和点云）
@@ -56,5 +56,5 @@ echo "全部停止: tmux kill-session -t $SESSION"
 echo ""
 echo "注意：导航模式需要预先建好的地图，请确认以下配置正确："
 echo "  - nav2_planner_bringup/launch/my_nav2_launch.py 中 map_yaml_file 指向已有 .yaml"
-echo "  - global_relocalization_kiss_matcher 中 prior_pcd_file 指向已有 .pcd"
+echo "  - relocalization 中 prior_pcd_file 指向已有 .pcd"
 echo "  - 在 RViz 中用 '2D Pose Estimate' 给初始位姿，或用 'Nav2 Goal' 发送目标"

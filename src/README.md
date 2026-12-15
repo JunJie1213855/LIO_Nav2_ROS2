@@ -1,7 +1,7 @@
 # 源码目录管理
 
 按功能域组织源码；分组目录不是 ROS 包，不放置 `package.xml`。
-ROS 包名、可执行程序名和第三方算法仓库内部结构保持不变。
+重定位统一为 relocalization 包，通过 third_party 编译精简后的算法库。
 
 ```text
 src/
@@ -24,15 +24,14 @@ src/
 │   │   ├── lio_interface/
 │   │   └── sensor_scan_generation/
 │   └── relocalization/
-│       ├── KISS-Matcher/
-│       ├── global_relocalization_kiss_matcher/
-│       ├── small_gicp/
-│       │   ├── cpp/
-│       │   └── ros/
-│       │       ├── small_gicp_relocalization/
-│       │       ├── global_small_gicp_relocalization/
-│       │       └── global_relocalization/
-│       └── icp_registration/
+│       ├── third_party/
+│       │   ├── kiss-matcher/
+│       │   └── small_gicp/
+│       ├── include/relocalization/
+│       ├── src/
+│       ├── launch/
+│       ├── CMakeLists.txt
+│       └── package.xml
 ├── planning/
 │   ├── local/SCAN-Planner/
 │   └── exploration/
@@ -64,11 +63,11 @@ src/
 新增功能包先选择功能域，不直接放在 `src/` 根目录。
 多包算法仓库整体放入所属域，保留内部相对路径、许可证和说明文件。
 例如 Super-LIO 的 `basic` 和 `super_lio` 两个包仍在同一算法目录内。
-现有 `COLCON_IGNORE` 标记随原目录保留，备选后端的构建范围未改变。
+重定位仅保留 KISS-Matcher + small_gicp 默认链路。
 
 ## 迁移与构建
 
-这轮只调整源码归属并同步路径引用；`nav2_planner_bringup` 暂不拆包，
+源码目录和启动引用已同步，`nav2_planner_bringup` 暂不拆包，
 地图、PCD 和配置随所属包一起移动。运行数据独立存放与启动入口统一留待后续调整。
 
 旧 `build/` 中的 CMake 缓存记录了迁移前的绝对源码路径，首次重建需清理缓存：
@@ -79,8 +78,8 @@ MAKEFLAGS="-j2" ./scripts/build.sh --cmake-clean-cache
 source install/setup.bash
 ```
 
-之后可继续使用 `./scripts/build.sh`。现有 `ros2 launch <包名> <launch文件>`
-命令保持不变。资源文件优先通过 ROS 包索引定位，新增脚本避免硬编码源码目录。
+之后可继续使用 `./scripts/build.sh`。默认重定位入口为
+`ros2 launch relocalization global_kiss_matcher_relocalization_launch.py`。资源文件优先通过 ROS 包索引定位，新增脚本避免硬编码源码目录。
 
 包发现检查：
 
@@ -88,5 +87,4 @@ source install/setup.bash
 colcon list --base-paths src
 ```
 
-本次迁移前后 colcon 发现的 35 个包名称和构建类型一致（包括普通 CMake 包
-`kiss_matcher`），被 `COLCON_IGNORE` 排除的 SCAN 仿真包保持排除状态。
+重定位目录只包含一个 ROS 包 relocalization。

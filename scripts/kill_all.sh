@@ -166,8 +166,7 @@ ALL_PROCESS_NAMES=(
     "lio_interface_node" "sensor_scan_generation"
     "pointcloud_to_laserscan" "ign_sim_pointcloud_tool"
     # 重定位
-    "global_relocalization_kiss_matcher"
-    "global_relocalization" "small_gicp_relocalization"
+    "global_relocalization_node"
     # SLAM
     "async_slam_toolbox_node" "slam_toolbox"
     # Nav2
@@ -217,8 +216,6 @@ ALL_LAUNCH_PATTERNS=(
     "point_lio_msg_MID360"
     "lio_interface_launch.py"
     "global_kiss_matcher_relocalization"
-    "global_relocalization"
-    "small_gicp_relocalization"
     "online_async_launch.py"
     "my_nav2_launch.py"
     "scan_planner_lio_launch.py"

@@ -454,7 +454,7 @@ killall -9 gzserver gzclient
 
 **KISS-Matcher 全局重定位一直失败** — 检查 `/registered_scan` 是否有数据，确认 `prior_pcd_file` 指向当前环境的 PCD；确保 `base_footprint` &rarr; `livox_frame` TF 可查询；让机器人原地旋转或移动一小段距离以增加累计点云重叠。
 
-**TF 抖动或 Nav2 位姿跳变** — 检查是否同时运行了 `small_gicp_relocalization` 和 `global_relocalization_kiss_matcher`。同一时间只能有一个节点发布 `map` &rarr; `odom`。
+**TF 抖动或 Nav2 位姿跳变** — 检查是否启动了多个 `relocalization` 实例。同一时间只能有一个节点发布 `map` &rarr; `odom`。
 
 **实机 LiDAR 无数据** — 检查网线连接，确认 `MID360_config.json` 中的 IP 地址，确认 Livox-SDK2 已安装。
 

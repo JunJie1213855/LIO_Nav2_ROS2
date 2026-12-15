@@ -107,69 +107,29 @@ docker run -d --name lio_nav2 -v /path/to/linux/deps:/opt/relocalization-deps:ro
 docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh
 ```
 
-### 3.5 Global Relocalization: Three Options
+### 3.5 Global Relocalization
 
-The system provides three 3D relocalization options based on a prior PCD map:
+The `relocalization` node accumulates `/registered_scan`, uses KISS-Matcher and
+VGICP for global initialization, then tracks with small_gicp GICP. Repeated failures
+trigger global recovery. RViz "2D Pose Estimate" supplies a manual initial pose.
 
-- **KISS-Matcher + small_gicp**: Suitable when the robot's initial pose is unknown, **"2D Pose Estimate"** is inaccurate, or pure small_gicp cannot converge because the initial guess is too far from the true pose. `global_relocalization_kiss_matcher` first accumulates `/registered_scan` for global coarse registration. After successful initialization, it switches to small_gicp continuous tracking and continuously publishes `map` &rarr; `odom`.
-- **Pure small_gicp**: Suitable when the robot's approximate initial pose is known. By default, it starts converging near (0,0,0). You can customize the startup pose in the `small_gicp_relocalization` launch file or provide an initial pose in RViz with **"2D Pose Estimate"**. `small_gicp_relocalization` then registers against the prior map, converges faster, keeps the workflow simpler, and continuously publishes `map` &rarr; `odom`.
-- **ICP registration**: Similar use case to pure small_gicp, but relocalization is performed only once at startup. It does not continue maintaining `map` &rarr; `odom`.
-
-Before use, confirm that the prior point-cloud path is correct:
-
-```bash
-vim src/localization/relocalization/small_gicp/ros/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
-vim src/localization/relocalization/global_relocalization_kiss_matcher/launch/global_kiss_matcher_relocalization_launch.py
-```
-
-Check the following carefully:
-
-- `prior_pcd_file`: Prior PCD map path, for example `src/bringup/nav2_planner_bringup/pcd/*.pcd`
-- `input_cloud_topic`: Default is `/registered_scan`
-- `map_frame` / `odom_frame`: Default is `map` / `odom`
-- `base_frame` / `robot_base_frame` / `lidar_frame`: Default is `base_footprint` / `base_footprint` / `livox_frame`
-
-Choose only one relocalization node at launch time. Only one node may publish `map` &rarr; `odom` at the same time.
-
-The pure small_gicp option is usually already integrated into the navigation scripts:
+Configure the PCD and frames in
+`src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py`.
+The navigation scripts `scripts/nav2_sim.sh` and `scripts/robo_nav2.sh` start this node.
+To start it independently after loading the workspace, run the following.
 
 ```bash
-source install/setup.bash
-cd scripts
-./nav2_sim.sh
-# or
-./nav2_real.sh
+ros2 launch relocalization global_kiss_matcher_relocalization_launch.py
 ```
 
-To use KISS-Matcher + small_gicp, first make sure `scripts/nav2_sim.sh` / `scripts/nav2_real.sh` does not also start `small_gicp_relocalization`, then start the global relocalization node separately:
-
-```bash
-source install/setup.bash
-cd scripts
-
-# 1. Start the main simulation or real-robot navigation workflow
-./nav2_sim.sh
-# or
-./nav2_real.sh
-
-# 2. Start the KISS-Matcher global relocalization node
-ros2 launch global_relocalization_kiss_matcher global_kiss_matcher_relocalization_launch.py
-```
-
-Check whether it succeeded:
-
-```bash
-ros2 run tf2_ros tf2_echo map odom
-ros2 topic hz /registered_scan
-```
-
-When `KISSMatcher initialization succeeded` appears in the log, global initialization has succeeded and the node will enter the small_gicp continuous-tracking stage. If `KISSMatcher initialization failed` keeps appearing, common causes include insufficient overlap between the accumulated local cloud and the prior map, sparse point clouds, or mismatched `prior_pcd_file` / frame settings.
+RoboSense uses `global_kiss_matcher_relocalization_launch_robo.py`.
+Watch for `KISSMatcher initialization succeeded` to confirm initialization.
 
 ## 4. Packages
 
 Source repositories are grouped by function. See [Source directory guide](src/README.md)
 for the complete tree and rebuild instructions after relocation. Package discovery
-currently finds 35 packages, including the plain CMake package `kiss_matcher`.
+finds one ROS package, `relocalization`, which compiles the bundled KISS-Matcher and small_gicp libraries.
 The following is an overview of selected components:
 
 **Odometry and Localization** (`src/localization/lio/`)
@@ -180,8 +140,7 @@ The following is an overview of selected components:
 
 **Registration and Relocalization** (`src/localization/relocalization/`)
 
-- `small_gicp_relocalization` - Relocalization when the approximate startup pose is known: 3D point-cloud registration based on small_gicp
-- `global_relocalization_kiss_matcher` - KISS-Matcher + small_gicp global relocalization: coarse registration without an initial guess, followed by GICP continuous tracking of `map` &rarr; `odom`
+- `relocalization` - KISS-Matcher + small_gicp global relocalization: coarse registration without an initial guess, followed by GICP continuous tracking of `map` &rarr; `odom`
 - `KISS-Matcher` - ICRA 2025: Fast global point-cloud registration (FPFH + TEASER++ + small_gicp)
 
 **Sensors and Bridging**
@@ -224,9 +183,7 @@ The following is an overview of selected components:
 - `src/drivers/livox_ros_driver2/config/MID360_config.json` - LiDAR network configuration
 
 **Registration configuration**
-- `src/localization/relocalization/icp_registration/config/icp.yaml` - ICP registration parameters
-- `src/localization/relocalization/global_relocalization_kiss_matcher/launch/global_kiss_matcher_relocalization_launch.py` - KISS-Matcher global relocalization launch parameters
-- `src/localization/relocalization/global_relocalization_kiss_matcher/config/alignment_config.yaml` - Example KISS-Matcher frame-to-frame/global registration parameters
+- `src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py` - KISS-Matcher global relocalization launch parameters
 
 ### 5.2 Nav2 Parameter Highlights
 
@@ -253,9 +210,9 @@ FAST-LIO is used by default. To switch to Point-LIO, comment/uncomment the corre
 
 Simulation mode replaces the Livox hardware driver with the Gazebo ray-sensor plugin and uses `get_urdf` instead of `gld_robot_description`. The LIO pipeline uses `use_sim_time=true` in simulation; Nav2 always uses `false`.
 
-### 5.5 `global_relocalization_kiss_matcher` Parameters
+### 5.5 `relocalization` Parameters
 
-The core logic of `global_kiss_matcher_relocalization_exec` has two stages:
+The core logic of `global_relocalization_node` has two stages:
 
 1. **Global initialization**: Accumulates `/registered_scan`, downsamples it using `voxel_resolution`, then calls KISS-Matcher `coarseToFineAlignment()` without requiring a manual initial pose.
 2. **Continuous tracking**: After successful initialization, uses the previous result as the initial guess for periodic small_gicp GICP registration, then updates and broadcasts `map` &rarr; `odom`.
@@ -309,7 +266,7 @@ The global initialization stage requires sufficient geometric overlap. When the 
 | `/plan` | Path | Nav2 planner |
 | `/tf` | TFMessage | LIO, sensor_scan_generation, relocalization nodes |
 
-Additional usage by `global_relocalization_kiss_matcher`:
+Additional usage by `relocalization`:
 
 | Topic / TF | Direction | Description |
 |-----------|------|------|
@@ -330,11 +287,11 @@ killall -9 gzserver gzclient
 
 **TF disconnected / costmap is empty** - Enter `scripts/` and use `./show_tf_tree.sh` to inspect the TF tree, confirm `/scan` is being published, and check whether the target frame in `pointcloud_to_laserscan` matches the LiDAR frame.
 
-**Relocalization fails** - Confirm that the PCD file exists and is not empty. Provide an approximate initial pose in RViz with "2D Pose Estimate", or try the global relocalization option.
+**Relocalization fails** - Confirm that the PCD file exists and is not empty. Provide an approximate initial pose in RViz with "2D Pose Estimate", and inspect the initialization log.
 
 **KISS-Matcher global relocalization keeps failing** - Check whether `/registered_scan` has data, confirm that `prior_pcd_file` points to the PCD of the current environment, ensure that the `base_footprint` &rarr; `livox_frame` TF can be queried, rotate the robot in place or move a short distance to increase accumulated point-cloud overlap, and consider increasing `voxel_resolution` to reduce memory pressure for large-map matching.
 
-**TF jitter or Nav2 pose jumps** - Check whether `small_gicp_relocalization` and `global_relocalization_kiss_matcher` are running at the same time. Only one node may publish `map` &rarr; `odom` at once.
+**TF jitter or Nav2 pose jumps** - Check whether multiple instances of `relocalization` are running. Only one node may publish `map` &rarr; `odom` at once.
 
 **Real LiDAR has no data** - Check the Ethernet connection, confirm the IP addresses in `MID360_config.json`, and confirm that Livox-SDK2 is installed.
 

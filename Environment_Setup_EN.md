@@ -163,7 +163,7 @@ Confirm the following:
 
 ### 4.2 Relocalization dependencies
 
-Colcon builds the KISS-Matcher and small_gicp C++ libraries from the workspace. Provide a local CMake installation of MIT-SPARK ROBIN before building. The KISS-Matcher core also uses Eigen, TBB, FLANN, LZ4 and the compiler's OpenMP support.
+The relocalization package compiles its bundled KISS-Matcher and small_gicp sources through add_subdirectory. Provide a local CMake installation of MIT-SPARK ROBIN before building. The KISS-Matcher core also uses Eigen, TBB, FLANN, LZ4 and the compiler's OpenMP support.
 
 CMake detects ROBIN when installed in `/usr/local`. For another installation prefix, add it to the search path.
 
@@ -208,7 +208,7 @@ source ~/.bashrc
 Check whether key packages can be found by ROS 2:
 
 ```bash
-ros2 pkg list | grep -E "me_nav2_bringup|lio_interface|fast_lio_robosense|livox_ros_driver2|global_relocalization_kiss_matcher"
+ros2 pkg list | grep -E "me_nav2_bringup|lio_interface|fast_lio_robosense|livox_ros_driver2|relocalization"
 ```
 
 Check launch-file arguments:
@@ -268,8 +268,7 @@ Before navigation, check the map paths:
 ```bash
 cd ~/Lidar_nav2_ws
 vim src/me_nav2_bringup/launch/my_nav2_launch.py
-vim src/localization/relocalization/global_relocalization_kiss_matcher/launch/global_kiss_matcher_relocalization_launch.py
-vim src/localization/relocalization/small_gicp/ros/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
+vim src/localization/relocalization/launch/global_kiss_matcher_relocalization_launch.py
 ```
 
 Confirm the following:
@@ -376,7 +375,7 @@ cd ~/Lidar_nav2_ws/scripts
 
 ### Missing relocalization dependencies
 
-If CMake cannot find `robinConfig.cmake`, check the prefix described under [Relocalization dependencies](#42-relocalization-dependencies). If `kiss_matcherConfig.cmake` or `small_gicpConfig.cmake` is missing, run `./scripts/build.sh --packages-up-to global_relocalization_kiss_matcher` so colcon builds both C++ packages first.
+If CMake cannot find `robinConfig.cmake`, check the local ROBIN prefix described under [Relocalization dependencies](#42-relocalization-dependencies). Run `./scripts/build.sh --packages-up-to relocalization` to build the package and its bundled C++ libraries.
 
 ### No Data on `/scan` or `/registered_scan`
 
