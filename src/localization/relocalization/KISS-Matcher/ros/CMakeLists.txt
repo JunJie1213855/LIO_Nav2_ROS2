@@ -20,35 +20,8 @@ if (USE_ADDRESS_SANITIZER)
     add_link_options(-fsanitize=address -fsanitize-recover=address)
 endif()
 
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../cpp/kiss_matcher/ AND NOT IS_SYMLINK ${CMAKE_CURRENT_SOURCE_DIR})
-  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../cpp/kiss_matcher ${CMAKE_CURRENT_BINARY_DIR}/kiss_matcher)
-else()
-  #This is what kiss_icp does.
-    #cmake_minimum_required(VERSION 3.18)
-    #message(STATUS "Performing out-of-tree build, fetching KISS-Matcher v${CMAKE_PROJECT_VERSION} Release from Github")
-    #include(FetchContent)
-    #FetchContent_Declare(
-    #  ext_kiss_matcher_core PREFIX kiss_matcher_core
-    #  URL https://github.com/PRBonn/kiss-matcher/archive/refs/tags/v${CMAKE_PROJECT_VERSION}.tar.gz SOURCE_SUBDIR
-    #      cpp/kiss_matcher)
-    #FetchContent_MakeAvailable(ext_kiss_matcher_core)
-endif()
-
-# Load small_gicp: prefer the system-installed package (avoids GitHub access
-# at configure time); fall back to FetchContent when not installed.
-find_package(small_gicp QUIET)
-if(small_gicp_FOUND)
-  message(STATUS "Using system-installed small_gicp")
-  add_library(small_gicp ALIAS small_gicp::small_gicp)
-else()
-  include(FetchContent)
-  FetchContent_Declare(
-    small_gicp
-    GIT_REPOSITORY https://github.com/koide3/small_gicp
-    GIT_TAG master
-  )
-  FetchContent_MakeAvailable(small_gicp)
-endif()
+find_package(kiss_matcher REQUIRED CONFIG)
+find_package(small_gicp REQUIRED CONFIG)
 
 find_package(ament_cmake REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -66,7 +39,6 @@ find_package(tf2_eigen REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2_sensor_msgs REQUIRED)
 
-find_package(PCL REQUIRED)
 include_directories(
     include
     src
@@ -117,7 +89,7 @@ ament_target_dependencies(kiss_matcher_sam
 target_link_libraries(kiss_matcher_sam
   kiss_matcher::kiss_matcher_core
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   gtsam
 )
 
@@ -136,7 +108,7 @@ ament_target_dependencies(inter_frame_alignment
 target_link_libraries(inter_frame_alignment
   kiss_matcher::kiss_matcher_core
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   gtsam
 )
 

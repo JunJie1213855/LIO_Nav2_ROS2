@@ -54,16 +54,16 @@ cd scripts
 
 ```bash
 MAKEFLAGS="-j12" colcon build --executor sequential \
-    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DUSE_SYSTEM_TBB=ON
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 ```
 
 如果卡死了，可以采用更少的线程数编译，如下编译命令
 ```bash
 MAKEFLAGS="-j4" colcon build --executor sequential \
-    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DUSE_SYSTEM_TBB=ON
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 ```
 
-由于`registeration`文件夹下的 `kiss-matcher` 和 `small_gicp` 在编译时，会从 github 下安装源代码，所以需要提前打开 VPN，否则会编译报错。每次修改源代码后需重新构建，并且启动任何节点前确保已执行 `source install/setup.bash`。
+KISS-Matcher 和 small_gicp 随工作空间编译。KISS-Matcher 通过 CMake 查找本机预装的 MIT-SPARK ROBIN，依赖路径见 [环境搭建](环境搭建.md#42-重定位依赖)。构建完成后，启动节点前执行 `source install/setup.bash`。
 
 ## 3. 脚本总览
 

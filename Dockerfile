@@ -1,6 +1,7 @@
 # LIO_Nav2_ROS2 编译/运行环境镜像
 # 构建:  docker build -t lio_nav2:humble .
-# 编译:  docker run -it --network host -v $PWD:/ws lio_nav2:humble \
+# 编译:  docker run -it --network host -v "$PWD:/ws" \
+#          -v /path/to/linux/deps:/opt/relocalization-deps:ro lio_nav2:humble \
 #          bash -c "source /opt/ros/humble/setup.bash && cd /ws && ./scripts/build.sh"
 FROM osrf/ros:humble-desktop-full
 
@@ -12,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential cmake ninja-build pkg-config \
     python3-pip python3-colcon-common-extensions python3-rosdep \
     libtbb-dev libboost-all-dev qtbase5-dev qtbase5-private-dev python3-tk \
-    libeigen3-dev libflann-dev libpcl-dev libomp-dev libglm-dev \
+    libeigen3-dev libflann-dev liblz4-dev libpcl-dev libomp-dev libglm-dev \
     ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-slam-toolbox \
     ros-humble-cartographer ros-humble-cartographer-ros \
     ros-humble-octomap-server ros-humble-octomap-rviz-plugins \
@@ -28,17 +29,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tmux psmisc \
     && rm -rf /var/lib/apt/lists/*
 
-# small_gicp（源码安装，small_gicp_relocalization / global_relocalization_kiss_matcher 依赖）
-RUN git clone --depth 1 https://github.com/koide3/small_gicp.git /tmp/small_gicp \
-    && cmake -S /tmp/small_gicp -B /tmp/small_gicp/build -DCMAKE_BUILD_TYPE=Release \
-    && cmake --build /tmp/small_gicp/build -j"$(nproc)" \
-    && cmake --install /tmp/small_gicp/build \
-    && ldconfig \
-    && rm -rf /tmp/small_gicp
-
-# KISS-Matcher C++ 库（kiss_matcher + ROBIN，FetchContent 需要联网）
-# 只 COPY 该子目录，见 .dockerignore
-COPY src/localization/relocalization/KISS-Matcher /tmp/KISS-Matcher
-RUN cd /tmp/KISS-Matcher && make cppinstall && ldconfig && rm -rf /tmp/KISS-Matcher
+# Mount an installed Linux prefix with ROBIN at this path.
+ENV CMAKE_PREFIX_PATH=/opt/relocalization-deps
+ENV LD_LIBRARY_PATH=/opt/relocalization-deps/lib:/opt/relocalization-deps/lib/x86_64-linux-gnu
 
 WORKDIR /ws

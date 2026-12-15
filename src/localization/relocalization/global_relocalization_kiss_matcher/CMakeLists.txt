@@ -21,19 +21,8 @@ if (USE_ADDRESS_SANITIZER)
     add_link_options(-fsanitize=address -fsanitize-recover=address)
 endif()
 
-find_package(TBB REQUIRED)
-find_package(robin REQUIRED)
-find_package(kiss_matcher REQUIRED)
-
-# Load small_gicp
-set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-include(FetchContent)
-FetchContent_Declare(
-  small_gicp
-  GIT_REPOSITORY https://github.com/koide3/small_gicp
-  GIT_TAG master
-)
-FetchContent_MakeAvailable(small_gicp)
+find_package(kiss_matcher REQUIRED CONFIG)
+find_package(small_gicp REQUIRED CONFIG)
 
 find_package(ament_cmake REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -102,7 +91,7 @@ ament_target_dependencies(kiss_matcher_sam
 target_link_libraries(kiss_matcher_sam
   kiss_matcher::kiss_matcher_core
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   gtsam
 )
 
@@ -121,7 +110,7 @@ ament_target_dependencies(inter_frame_alignment
 target_link_libraries(inter_frame_alignment
   kiss_matcher::kiss_matcher_core
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   gtsam
 )
 
@@ -132,7 +121,7 @@ add_library(global_small_gicp_relocalization_node SHARED
 target_include_directories(global_small_gicp_relocalization_node PUBLIC include)
 target_link_libraries(global_small_gicp_relocalization_node
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   OpenMP::OpenMP_CXX
   kiss_matcher::kiss_matcher_core
   gtsam
@@ -160,7 +149,7 @@ add_library(global_kiss_matcher_relocalization_node SHARED
 target_include_directories(global_kiss_matcher_relocalization_node PUBLIC include)
 target_link_libraries(global_kiss_matcher_relocalization_node
   ${PCL_LIBRARIES}
-  small_gicp
+  small_gicp::small_gicp
   OpenMP::OpenMP_CXX
   kiss_matcher::kiss_matcher_core
   gtsam

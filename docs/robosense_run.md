@@ -150,7 +150,7 @@ docker run -d --name lio_nav2 --network host --ipc host --cpus 8 \
 docker exec lio_nav2 bash -c "
   source /opt/ros/humble/setup.bash && cd /ws && \
   MAKEFLAGS='-j4' colcon build --symlink-install --executor sequential \
-    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DUSE_SYSTEM_TBB=ON"
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 ```
 
 ### 4.2 方案 A: SLAM Toolbox 建图

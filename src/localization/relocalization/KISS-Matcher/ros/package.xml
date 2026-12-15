@@ -8,7 +8,9 @@
 
   <license>MIT license</license>
 
+  <depend>kiss_matcher</depend>
   <depend>rcutils</depend>
+  <depend>small_gicp</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>geometry_msgs</depend>

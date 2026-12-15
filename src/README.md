@@ -26,9 +26,12 @@ src/
 │   └── relocalization/
 │       ├── KISS-Matcher/
 │       ├── global_relocalization_kiss_matcher/
-│       ├── small_gicp_relocalization/
-│       ├── global_small_gicp_relocalization/
-│       ├── global_relocalization/
+│       ├── small_gicp/
+│       │   ├── cpp/
+│       │   └── ros/
+│       │       ├── small_gicp_relocalization/
+│       │       ├── global_small_gicp_relocalization/
+│       │       └── global_relocalization/
 │       └── icp_registration/
 ├── planning/
 │   ├── local/SCAN-Planner/

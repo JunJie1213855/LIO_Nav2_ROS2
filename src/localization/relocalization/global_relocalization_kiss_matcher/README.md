@@ -22,13 +22,10 @@ If you just want to **perform registration using ROS2**, see [README_ROS2_REGIST
 
 ## :gear: How To Build & RUN
 
-1. Put this repository in your colcon workspace, and then build this repository as follows:
+From the workspace root, build the package and its dependencies after completing the [environment setup](../../../../Environment_Setup_EN.md#42-relocalization-dependencies).
 
 ```bash
-cd ${YOUR_ROS2_WORKSPACE}/src
-git clone https://github.com/MIT-SPARK/KISS-Matcher.git
-cd ..
-colcon build --packages-select kiss_matcher_ros
+colcon build --packages-up-to global_relocalization_kiss_matcher
 ```
 
 And then source your workspace using `source install/setup.bash` or `source install/setup.zsh` depending on your shell.

@@ -1,5 +1,2 @@
-# 只把 KISS-Matcher 子目录送入 build context（Dockerfile 只 COPY 它）
+# The workspace and dependency prefix are mounted at runtime.
 *
-!src/localization/relocalization/KISS-Matcher
-# 排除可能存在的宿主机构建产物
-src/localization/relocalization/KISS-Matcher/cpp/kiss_matcher/build

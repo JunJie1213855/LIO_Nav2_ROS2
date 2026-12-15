@@ -8,10 +8,14 @@ endif()
 install(DIRECTORY
   launch
   config
-  pcd
   map
   rviz
   DESTINATION share/${PROJECT_NAME}
+)
+
+install(DIRECTORY pcd
+  DESTINATION share/${PROJECT_NAME}
+  OPTIONAL
 )
 
 install(PROGRAMS

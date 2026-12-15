@@ -99,9 +99,11 @@ cd scripts
 
 ### 3.4 Docker
 
+Mount the Linux install prefix containing MIT-SPARK ROBIN at `/opt/relocalization-deps` when creating the container.
+
 ```bash
 docker build -t lio_nav2:humble .
-docker run -d --name lio_nav2 ... lio_nav2:humble sleep infinity
+docker run -d --name lio_nav2 -v /path/to/linux/deps:/opt/relocalization-deps:ro ... lio_nav2:humble sleep infinity
 docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh
 ```
 
@@ -116,7 +118,7 @@ The system provides three 3D relocalization options based on a prior PCD map:
 Before use, confirm that the prior point-cloud path is correct:
 
 ```bash
-vim src/localization/relocalization/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
+vim src/localization/relocalization/small_gicp/ros/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
 vim src/localization/relocalization/global_relocalization_kiss_matcher/launch/global_kiss_matcher_relocalization_launch.py
 ```
 

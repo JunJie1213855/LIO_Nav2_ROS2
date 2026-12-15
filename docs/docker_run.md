@@ -16,7 +16,7 @@ docker run -d --name lio_nav2 \
   -e DISPLAY=:0 -e QT_X11_NO_MITSHM=1 \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   --device /dev/dri:/dev/dri \
-  -v $PWD:/ws \
+  -v "$PWD:/ws" -v /path/to/linux/deps:/opt/relocalization-deps:ro \
   lio_nav2:humble sleep infinity
 ```
 
@@ -334,7 +334,8 @@ xhost +local:docker
 docker run -d --name lio_nav2 --network host --ipc host --cpus 8 \
   -e DISPLAY=:0 -e QT_X11_NO_MITSHM=1 \
   -v /tmp/.X11-unix:/tmp/.X11-unix --device /dev/dri:/dev/dri \
-  -v $PWD:/ws lio_nav2:humble sleep infinity
+  -v "$PWD:/ws" -v /path/to/linux/deps:/opt/relocalization-deps:ro \
+  lio_nav2:humble sleep infinity
 
 # ═══ 建图 ═══
 # 路线 A: SLAM Toolbox

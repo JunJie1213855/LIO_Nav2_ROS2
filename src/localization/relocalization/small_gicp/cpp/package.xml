@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>small_gicp</name>
+  <version>0.0.1</version>
+  <description>small_gicp C++ headers used by the relocalization nodes.</description>
+  <maintainer email="liyuminglyx@163.com">pio</maintainer>
+  <license>MIT</license>
+  <depend>eigen</depend>
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>

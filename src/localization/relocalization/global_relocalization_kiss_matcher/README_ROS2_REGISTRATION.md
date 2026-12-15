@@ -34,7 +34,7 @@ You can customize the visualization parameters in **`config/params.yaml`** befor
 ```yaml
 registration_visualizer:
   ros__parameters:
-    base_dir: "src/KISS-Matcher/cpp/examples/build/data/"
+    base_dir: "/path/to/pcd/"
 
     # Specify the source and target PCD files
     src_pcd_path: "Vel64/kitti_000540.pcd"

@@ -1,0 +1,4 @@
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3 3.3 CONFIG)
+find_dependency(OpenMP COMPONENTS CXX)
+include("${CMAKE_CURRENT_LIST_DIR}/small_gicpTargets.cmake")

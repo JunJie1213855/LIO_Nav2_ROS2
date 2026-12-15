@@ -13,7 +13,7 @@ cd <工作空间根目录>
 docker build -t lio_nav2:humble .
 ```
 
-镜像包含：ROS 2 Humble + Gazebo Fortress + Nav2 + SLAM Toolbox + Cartographer + small_gicp + KISS-Matcher C++ 库（含 oneTBB/ROBIN）+ rosdep 依赖。
+镜像包含 ROS 2 Humble、Gazebo、Nav2、SLAM Toolbox、Cartographer 和 apt 开发依赖。编译与运行时，把已准备的 Linux 版 ROBIN 安装前缀挂载到 `/opt/relocalization-deps`，将示例中的 `/path/to/linux/deps` 换成实际路径。KISS-Matcher 和 small_gicp 的 C++ 库由工作空间编译。
 
 **预装的 ROS 包**（`Dockerfile` 中 `apt-get install`）：
 
@@ -39,7 +39,8 @@ docker build -t lio_nav2:humble .
 
 ```bash
 docker run -d --name lio_nav2 --cpus 4 --network host \
-  -v $PWD:/ws lio_nav2:humble sleep infinity
+  -v "$PWD:/ws" -v /path/to/linux/deps:/opt/relocalization-deps:ro \
+  lio_nav2:humble sleep infinity
 ```
 
 ### 2.2 rosdep 兜底安装（正常几秒）
@@ -56,7 +57,7 @@ docker exec lio_nav2 bash -c "
   source /opt/ros/humble/setup.bash &&
   cd /ws &&
   MAKEFLAGS='-j4' colcon build --symlink-install --executor sequential \
-    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DUSE_SYSTEM_TBB=ON
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 "
 ```
 
@@ -81,6 +82,7 @@ docker run -d --name lio_nav2 \
   -e DISPLAY=:0 -e QT_X11_NO_MITSHM=1 \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   --device /dev/dri:/dev/dri \
+  -v /path/to/linux/deps:/opt/relocalization-deps:ro \
   -v $PWD:/ws \
   lio_nav2:humble-dev sleep infinity
 ```
@@ -350,62 +352,9 @@ source /opt/ros/humble/setup.bash && colcon build ...
 
 ---
 
-### Q2：`kiss_matcher_ros` 配置阶段从 GitHub 拉取 small_gicp 失败
+### Q2：CMake 找不到重定位依赖
 
-**现象**
-
-```text
-fatal: unable to access 'https://github.com/koide3/small_gicp/':
-GnuTLS recv error (-110): The TLS connection was non-properly terminated.
-CMake Error at .../FetchContent.cmake:1087 (message): ...
-Failed   <<< kiss_matcher_ros [exited with code 1]
-```
-
-**原因**
-`src/localization/relocalization/KISS-Matcher/ros/CMakeLists.txt` 无条件使用 `FetchContent` 从 GitHub 拉取
-`small_gicp` master，国内网络不稳定。而镜像里其实已通过源码安装了 small_gicp。
-
-**解决**
-已修改 `ros/CMakeLists.txt`：优先 `find_package` 系统安装版，找不到才回退 FetchContent：
-
-```cmake
-find_package(small_gicp QUIET)
-if(small_gicp_FOUND)
-  message(STATUS "Using system-installed small_gicp")
-  add_library(small_gicp ALIAS small_gicp::small_gicp)
-else()
-  include(FetchContent)
-  FetchContent_Declare(small_gicp
-    GIT_REPOSITORY https://github.com/koide3/small_gicp
-    GIT_TAG master)
-  FetchContent_MakeAvailable(small_gicp)
-endif()
-```
-
-> 修 CMakeLists 后要删掉该包的 build 目录再重编：`docker exec lio_nav2_build rm -rf /ws/build/kiss_matcher_ros`
-
----
-
-### Q3：`kiss_matcher_ros` 又从 GitHub 拉取 oneTBB v2022.0.0 失败
-
-**现象**
-
-```text
-error: downloading 'https://github.com/oneapi-src/oneTBB/archive/refs/tags/v2022.0.0.tar.gz' failed
-OpenSSL SSL_read: error:0A000126:SSL routines::unexpected eof while reading
-```
-
-**原因**
-`ros/CMakeLists.txt` 通过 `add_subdirectory` 重新编译 KISS-Matcher 核心包，该核心
-默认 `USE_SYSTEM_TBB=OFF`，又去 GitHub 下载 oneTBB。
-而镜像构建期 `make cppinstall` 已把 oneTBB v2022 装到了 `/usr/local/`。
-
-**解决**
-编译时加 `-DUSE_SYSTEM_TBB=ON`（已写入 `scripts/build.sh`）。其余包不认识该变量，
-只会打印 `Manually-specified variables were not used` 警告，无害。
-
-> KISS-Matcher 三方依赖（robin、TBB、small_gicp）全部可走「镜像构建期装好 + 编译期用系统版」路线，
-> 从而做到 **colcon 编译全程不联网**。
+检查容器挂载的前缀内是否包含 `robinConfig.cmake`。TBB 由镜像的 `libtbb-dev` 提供，KISS-Matcher 和 small_gicp 则由 colcon 按包依赖顺序编译。
 
 ---
 

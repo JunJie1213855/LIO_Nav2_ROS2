@@ -16,13 +16,10 @@ ______________________________________________________________________
 
 ## :gear: 如何构建与运行
 
-1. 将本仓库放入你的 colcon 工作空间，然后按如下方式构建：
+按 [环境搭建](../../../../环境搭建.md#42-重定位依赖) 准备依赖，然后在工作空间根目录运行。
 
 ```bash
-cd ${YOUR_ROS2_WORKSPACE}/src
-git clone https://github.com/MIT-SPARK/KISS-Matcher.git
-cd ..
-colcon build --packages-select kiss_matcher_ros
+colcon build --packages-up-to global_relocalization_kiss_matcher
 ```
 
 然后根据你的 shell 类型，使用 `source install/setup.bash` 或 `source install/setup.zsh` 来加载工作空间。

@@ -29,7 +29,7 @@ ros2 launch kiss_matcher_ros visualizer_launch.py
 ```yaml
 registration_visualizer:
   ros__parameters:
-    base_dir: "src/KISS-Matcher/cpp/examples/build/data/"
+    base_dir: "/path/to/pcd/"
 
     # 指定源和目标 PCD 文件
     src_pcd_path: "Vel64/kitti_000540.pcd"

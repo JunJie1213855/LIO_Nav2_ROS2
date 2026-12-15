@@ -1,5 +1,7 @@
 # 全部问题与解决方案记录（problem.md）
 
+> 本文记录旧版构建排查过程。当前重定位的 CMake 配置只查找本地依赖，适用步骤见 [环境搭建](../环境搭建.md#42-重定位依赖)。
+
 > 记录从编译到仿真导航全流程遇到的问题、根因分析和修复方案。
 > 环境：Ubuntu 22.04 + ROS 2 Humble + Docker (`osrf/ros:humble-desktop-full`)。
 > 相关文件：`Dockerfile`、`scripts/build.sh`、`scripts/*_docker.sh`、`docs/docker_build.md`。

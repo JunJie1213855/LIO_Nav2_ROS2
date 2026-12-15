@@ -161,35 +161,17 @@ Confirm the following:
 - The LiDAR IP in `lidar_configs` matches the actual MID-360.
 - The host and LiDAR are on the same subnet.
 
-### 4.2 KISS-Matcher
+### 4.2 Relocalization dependencies
 
-`scripts/nav2_sim.sh` and `scripts/nav2_real.sh` use `global_relocalization_kiss_matcher` by default. If the build reports missing `kiss_matcher` or `robin`, install the C++ libraries:
+Colcon builds the KISS-Matcher and small_gicp C++ libraries from the workspace. Provide a local CMake installation of MIT-SPARK ROBIN before building. The KISS-Matcher core also uses Eigen, TBB, FLANN, LZ4 and the compiler's OpenMP support.
 
-```bash
-cd ~/Lidar_nav2_ws/src/localization/relocalization/KISS-Matcher
-make deps
-make cppinstall
-```
-
-If ROBIN is already installed and `make cppinstall` fails:
+CMake detects ROBIN when installed in `/usr/local`. For another installation prefix, add it to the search path.
 
 ```bash
-make cppinstall_matcher_only
+export CMAKE_PREFIX_PATH="/path/to/relocalization-deps${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
 ```
 
-### 4.3 small_gicp
-
-If the build reports missing `small_gicp`, install it from source:
-
-```bash
-cd /tmp
-git clone https://github.com/koide3/small_gicp.git
-cd small_gicp
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
-sudo cmake --install build
-sudo ldconfig
-```
+For Docker, mount the Linux installation prefix containing ROBIN at `/opt/relocalization-deps`. The image searches this directory for CMake packages and shared libraries during build and execution.
 
 ## 5. Build
 
@@ -287,7 +269,7 @@ Before navigation, check the map paths:
 cd ~/Lidar_nav2_ws
 vim src/me_nav2_bringup/launch/my_nav2_launch.py
 vim src/localization/relocalization/global_relocalization_kiss_matcher/launch/global_kiss_matcher_relocalization_launch.py
-vim src/localization/relocalization/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
+vim src/localization/relocalization/small_gicp/ros/small_gicp_relocalization/launch/small_gicp_relocalization_launch.py
 ```
 
 Confirm the following:
@@ -392,30 +374,9 @@ cd ~/Lidar_nav2_ws/scripts
 ./mapping_sim.sh
 ```
 
-### Missing `kiss_matcher` or `robin`
+### Missing relocalization dependencies
 
-```bash
-cd ~/Lidar_nav2_ws/src/localization/relocalization/KISS-Matcher
-make deps
-make cppinstall
-cd ~/Lidar_nav2_ws/scripts
-./build.sh
-```
-
-### Missing `small_gicp`
-
-```bash
-cd /tmp
-git clone https://github.com/koide3/small_gicp.git
-cd small_gicp
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
-sudo cmake --install build
-sudo ldconfig
-
-cd ~/Lidar_nav2_ws/scripts
-./build.sh
-```
+If CMake cannot find `robinConfig.cmake`, check the prefix described under [Relocalization dependencies](#42-relocalization-dependencies). If `kiss_matcherConfig.cmake` or `small_gicpConfig.cmake` is missing, run `./scripts/build.sh --packages-up-to global_relocalization_kiss_matcher` so colcon builds both C++ packages first.
 
 ### No Data on `/scan` or `/registered_scan`
 
