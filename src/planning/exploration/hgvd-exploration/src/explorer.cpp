@@ -134,6 +134,11 @@ public:
     cfg.spacing = numeric_parameter("frontier_spacing_m", 0.6);
     cfg.local_stride = declare_parameter("local_sample_stride", 2);
     cfg.global_stride = declare_parameter("global_sample_stride", 8);
+    cfg.min_unknown_region_cells = declare_parameter("min_unknown_region_cells", cfg.min_unknown_region_cells);
+    if (cfg.min_unknown_region_cells < 0)
+    {
+      throw std::invalid_argument("min_unknown_region_cells must be nonnegative");
+    }
     configure_timing(declare_parameter<std::string>("timing_csv", ""));
     planner_ = std::make_unique<hgvd::Planner>(cfg, timing_);
 
@@ -340,7 +345,7 @@ private:
     }
     if (active_)
     {
-      if (!planner_->reachable(active_->cell))
+      if (!planner_->valid_exploration_goal(active_->cell))
       {
         cancel_goal();
         return;

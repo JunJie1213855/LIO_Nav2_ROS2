@@ -61,9 +61,10 @@ class WaypointFollower(Node):
         self.waypoint = None  # (x, y, z) in odom frame
 
         # 障碍物距离检测结果: 前方分左/中/右三个扇区的最小距离
-        self.obs_left = float("inf")    # 左前方 (y < -half_width/2)
+        self.obs_left = float("inf")    # 左前方，车体 y 为正
         self.obs_center = float("inf")  # 正前方
-        self.obs_right = float("inf")   # 右前方 (y > half_width/2)
+        self.obs_right = float("inf")   # 右前方，车体 y 为负
+        self.avoidance_turn = 0.0
 
         self.odom_sub = self.create_subscription(
             Odometry, "/odom", self.odom_callback, 10)
@@ -141,9 +142,9 @@ class WaypointFollower(Node):
 
             # 分扇区记录最小距离
             if ly < -half / 3.0:
-                self.obs_left = min(self.obs_left, lx)
-            elif ly > half / 3.0:
                 self.obs_right = min(self.obs_right, lx)
+            elif ly > half / 3.0:
+                self.obs_left = min(self.obs_left, lx)
             else:
                 self.obs_center = min(self.obs_center, lx)
 
@@ -155,12 +156,14 @@ class WaypointFollower(Node):
         # 最近的障碍物距离
         nearest_obs = min(self.obs_left, self.obs_center, self.obs_right)
 
-        # 紧急: 正前方障碍物太近
-        if self.obs_center < self.stop_dist:
-            # 原地转向, 朝更开阔的一侧避开
-            turn_dir = 1.0 if self.obs_left > self.obs_right else -1.0
+        # 保持本次避障转向，直到车头和两侧都有足够间距。
+        if self.avoidance_turn and self.obs_center >= self.slow_dist and nearest_obs > self.stop_dist:
+            self.avoidance_turn = 0.0
+        if self.obs_center < self.stop_dist and not self.avoidance_turn:
+            self.avoidance_turn = 1.0 if self.obs_left > self.obs_right else -1.0
+        if self.avoidance_turn:
             cmd = Twist()
-            cmd.angular.z = turn_dir * 0.6
+            cmd.angular.z = self.avoidance_turn * min(0.6, self.max_w)
             self.cmd_pub.publish(cmd)
             return
 

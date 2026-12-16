@@ -12,7 +12,7 @@ Cartographer occupancy_grid_node 发布的 /map 话题。
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -44,13 +44,22 @@ def generate_launch_description():
         parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
-    controller_server = Node(
-        package='nav2_controller',
-        executable='controller_server',
-        name='controller_server',
-        output='screen',
-        parameters=[params_file, {'use_sim_time': use_sim_time}],
-    )
+    def launch_controller(context):
+        overrides = {'use_sim_time': use_sim_time}
+        tolerance = LaunchConfiguration('goal_xy_tolerance').perform(context)
+        if tolerance:
+            tolerance = float(tolerance)
+            overrides.update({
+                'FollowPath.xy_goal_tolerance': tolerance,
+                'general_goal_checker.xy_goal_tolerance': tolerance,
+            })
+        return [Node(
+            package='nav2_controller',
+            executable='controller_server',
+            name='controller_server',
+            output='screen',
+            parameters=[params_file, overrides],
+        )]
 
     bt_navigator = Node(
         package='nav2_bt_navigator',
@@ -83,10 +92,12 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('params_file', default_value=os.path.join(
             me_share_path, 'config', 'nav2_params.yaml')),
+        DeclareLaunchArgument('goal_xy_tolerance', default_value='',
+                              description='Shared DWB rotation and goal checker XY tolerance in meters'),
         declare_use_sim_time,
         declare_autostart,
         planner_server,
-        controller_server,
+        OpaqueFunction(function=launch_controller),
         bt_navigator,
         behavior_server,
         lifecycle_manager,

@@ -1,0 +1,50 @@
+# LIO 建图仿真的 HGVD 参数。mapping_sim_hgvd.sh 会在启动 Explorer 时读取此文件。
+# 修改后重启 HGVD 节点生效。
+hgvd_explorer:
+  ros__parameters:
+    # 仿真时钟、地图话题、机器人基座 TF 和 Nav2 动作名。
+    use_sim_time: true
+    map_topic: /map
+    robot_base_frame: base_footprint
+    navigate_action: navigate_to_pose
+
+    # 是否派发导航目标。设为 false 可以静止查看候选点。
+    navigation_enabled: true
+    # 没有活跃目标且候选为空时尝试返航。候选暂时被滤完时也可能触发。
+    return_to_start: false
+    # 是否发布拓扑和目标标记。RViz 窗口由启动参数 rviz 控制。
+    visualize: true
+    # 留空关闭分阶段计时。使用 CSV 时应填写一个尚不存在的文件路径。
+    timing_csv: ''
+
+    # 最小连通未知区域格数，按上下左右四邻接计数。0 关闭过滤。
+    # 物理面积等于格数乘以分辨率的平方。0.10 m/格时，70 格等于 0.70 m²。
+    min_unknown_region_cells: 70
+    # 可通行格中心到最近占用格中心的最小距离，单位 m。0 关闭过滤。
+    # 调大能排除更多贴墙目标和窄缝，但也会减少可探索的狭窄通道。
+    obstacle_clearance_m: 0.25
+    # 大于等于此值的地图格视为障碍，取值 1 到 100。0 是空闲，其余值作为未知处理。
+    occupied_threshold: 65
+    # 机器人落在未知格时，搜索空闲规划起点的半径，单位 m。0 关闭搜索。
+    unknown_start_search_m: 0.5
+
+    # 候选视点到机器人当前位置的最小距离，单位 m。调大能减少过近目标。
+    min_goal_distance_m: 0.35
+    # 换目标所需的最小评分优势。评分以米为尺度，调大可减少主动换点。
+    goal_switch_margin_m: 1.0
+    # HGVD 的规划周期，单位 s。调小会更频繁地检查地图和目标。
+    planning_period_s: 0.5
+    # 单个目标的执行超时，单位 s。
+    goal_timeout_s: 120.0
+    # 目标失败后的重试冷却时间，单位 s。
+    failed_goal_retry_s: 30.0
+
+    # 以机器人为中心的局部密集采样半径，单位 m。
+    local_radius_m: 5.0
+    # Mean Shift 聚类带宽，单位 m。调大通常会合并更多邻近样本。
+    cluster_bandwidth_m: 2.0
+    # 用于前沿候选分组的间距，单位 m。调大通常使候选更稀疏。
+    frontier_spacing_m: 0.6
+    # 采样步长，单位格。调大使采样更稀疏，全局步长必须大于局部步长。
+    local_sample_stride: 2
+    global_sample_stride: 8

@@ -37,7 +37,8 @@ namespace hgvd
         !std::isfinite(config_.local_radius) || config_.local_radius <= 0 ||
         !std::isfinite(config_.bandwidth) || config_.bandwidth <= 0 ||
         !std::isfinite(config_.spacing) || config_.spacing <= 0 ||
-        !std::isfinite(config_.clearance) || config_.clearance < 0)
+        !std::isfinite(config_.clearance) || config_.clearance < 0 ||
+        config_.min_unknown_region_cells < 0)
     {
       throw std::invalid_argument("Invalid HGVD configuration");
     }
@@ -51,6 +52,11 @@ namespace hgvd
   bool Planner::reachable(Cell p) const
   {
     return component_ > 0 && inside(p) && components_[index(p)] == component_;
+  }
+
+  bool Planner::valid_exploration_goal(Cell p) const
+  {
+    return reachable(p) && (config_.min_unknown_region_cells <= 1 || borders_explorable_unknown(p));
   }
 
   std::optional<Cell> Planner::start_cell(Cell robot, double gx, double gy, double search_m) const
@@ -156,6 +162,10 @@ namespace hgvd
       }
     }
     grid_ = std::move(grid);
+    {
+      Measure time(timing_, "unknown_region_filter");
+      filter_unknown_regions();
+    }
     {
       Measure time(timing_, "map_connectivity");
       cv::Mat nearby;
@@ -657,6 +667,38 @@ namespace hgvd
     }
   }
 
+  void Planner::filter_unknown_regions()
+  {
+    explorable_unknown_.resize(grid_.size());
+    if (config_.min_unknown_region_cells <= 1)
+    {
+      std::transform(grid_.begin(), grid_.end(), explorable_unknown_.begin(),
+                     [](int8_t occupancy) { return occupancy == -1; });
+      return;
+    }
+
+    const cv::Mat occupancy(height_, width_, CV_8S, grid_.data());
+    cv::Mat unknown, labels, stats, centroids;
+    cv::compare(occupancy, -1, unknown, cv::CMP_EQ);
+    cv::connectedComponentsWithStats(unknown, labels, stats, centroids, 4, CV_32S, cv::CCL_SAUF);
+    const int *regions = labels.ptr<int>();
+    for (std::size_t i = 0; i < grid_.size(); ++i)
+    {
+      const int region = regions[i];
+      explorable_unknown_[i] = region != 0 && stats.at<int>(region, cv::CC_STAT_AREA) >=
+                               config_.min_unknown_region_cells;
+    }
+  }
+
+  bool Planner::borders_explorable_unknown(Cell p) const
+  {
+    return std::any_of(steps.begin(), steps.end(), [&](Cell step)
+    {
+      const auto neighbor = add(p, step);
+      return inside(neighbor) && explorable_unknown_[index(neighbor)];
+    });
+  }
+
   void Planner::detect_frontiers()
   {
     frontiers_.clear();
@@ -667,10 +709,7 @@ namespace hgvd
         continue;
       }
       const auto p = cell(i);
-      if (std::any_of(steps.begin(), steps.end(), [&](Cell step)
-                      {
-      const auto q = add(p, step);
-      return inside(q) && grid_[index(q)] == -1; }))
+      if (borders_explorable_unknown(p))
       {
         frontiers_.push_back(p);
       }

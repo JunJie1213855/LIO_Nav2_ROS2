@@ -1,67 +1,84 @@
 """Launch the HGVD explorer alongside an existing SLAM and Nav2 stack."""
+from pathlib import Path
+
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.utilities import to_parameters_list
+
+
+PARAMETER_ARGUMENTS = {
+    'use_sim_time': (bool, 'Use the simulation clock'),
+    'map_topic': (str, 'Occupancy grid topic'),
+    'visualize': (bool, 'Publish HGVD marker topics'),
+    'timing_csv': (str, 'Record stage timings to a new CSV file'),
+    'robot_base_frame': (str, 'Robot base TF frame'),
+    'navigate_action': (str, 'Nav2 action name'),
+    'navigation_enabled': (bool, 'Send Nav2 goals; set false to preview HGVD only'),
+    'return_to_start': (bool, 'Return to the initial pose when no eligible exploration goal remains'),
+    'unknown_start_search_m': (float, 'Search radius for a free cell near an unknown robot pose'),
+    'min_goal_distance_m': (float, 'Minimum viewpoint distance from the robot in meters'),
+    'min_unknown_region_cells': (int, 'Minimum number of 4-connected unknown cells per region'),
+    'obstacle_clearance_m': (float, 'Minimum distance from an occupied cell center for HGVD traversal'),
+}
+
+
+def launch_explorer(context):
+    filename = LaunchConfiguration('params_file').perform(context)
+    parameter_files = [Path(filename).expanduser().resolve(strict=True)] if filename else []
+    namespace = context.launch_configurations.get('ros_namespace') or '/'
+    overrides = {}
+    for name, (value_type, _) in PARAMETER_ARGUMENTS.items():
+        argument = LaunchConfiguration(name)
+        if argument.perform(context) != '':
+            overrides[name] = ParameterValue(argument, value_type=value_type).evaluate(context)
+
+    parameters = parameter_files.copy()
+    if overrides:
+        parameters.append(overrides)
+    actions = [Node(
+        package='hgvd_exploration',
+        executable='hgvd_explorer',
+        name='hgvd_explorer',
+        namespace=namespace,
+        output='screen',
+        parameters=parameters,
+    )]
+
+    if IfCondition(LaunchConfiguration('rviz')).evaluate(context):
+        # RViz needs the same clock and map topic as the explorer.
+        effective_parameters = {'use_sim_time': False, 'map_topic': '/map'}
+        effective_parameters.update({
+            parameter.name: parameter.value
+            for parameter in to_parameters_list(context, 'hgvd_explorer', namespace, parameter_files)
+        })
+        effective_parameters.update(overrides)
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(PathJoinSubstitution([
+                FindPackageShare('hgvd_exploration'), 'launch', 'rviz.launch.py',
+            ])),
+            launch_arguments={
+                'use_sim_time': str(effective_parameters['use_sim_time']).lower(),
+                'map_topic': effective_parameters['map_topic'],
+            }.items(),
+        ))
+    return actions
 
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('use_sim_time', default_value='false'),
-        DeclareLaunchArgument('map_topic', default_value='/map'),
-        DeclareLaunchArgument('visualize', default_value='true', choices=['true', 'false'],
-                              description='Publish HGVD marker topics'),
-        DeclareLaunchArgument('timing_csv', default_value='',
-                              description='Record stage timings to a new CSV file'),
+        DeclareLaunchArgument('params_file', default_value='',
+                              description='Optional HGVD ROS parameter YAML file'),
         DeclareLaunchArgument('rviz', default_value='false', choices=['true', 'false'],
                               description='Open the HGVD RViz visualization'),
-        DeclareLaunchArgument('robot_base_frame', default_value='base_link'),
-        DeclareLaunchArgument('navigate_action', default_value='navigate_to_pose'),
-        DeclareLaunchArgument('navigation_enabled', default_value='true',
-                              description='Send Nav2 goals; set false to preview HGVD only'),
-        DeclareLaunchArgument('return_to_start', default_value='false', choices=['true', 'false'],
-                              description='Return to the initial pose when no eligible exploration goal remains'),
-        DeclareLaunchArgument('unknown_start_search_m', default_value='0.25',
-                              description='Bounded search for a free cell near an unknown robot pose'),
-        DeclareLaunchArgument('min_goal_distance_m', default_value='0.35',
-                              description='Minimum viewpoint distance from the robot in meters'),
-        Node(
-            package='hgvd_exploration',
-            executable='hgvd_explorer',
-            output='screen',
-            parameters=[{
-                'use_sim_time': ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool),
-                'map_topic': LaunchConfiguration('map_topic'),
-                'visualize': ParameterValue(LaunchConfiguration('visualize'), value_type=bool),
-                'robot_base_frame': LaunchConfiguration('robot_base_frame'),
-                'navigate_action': LaunchConfiguration('navigate_action'),
-                'navigation_enabled': ParameterValue(
-                    LaunchConfiguration('navigation_enabled'), value_type=bool,
-                ),
-                'return_to_start': ParameterValue(
-                    LaunchConfiguration('return_to_start'), value_type=bool,
-                ),
-                'timing_csv': ParameterValue(LaunchConfiguration('timing_csv'), value_type=str),
-                'unknown_start_search_m': ParameterValue(
-                    LaunchConfiguration('unknown_start_search_m'), value_type=float,
-                ),
-                'min_goal_distance_m': ParameterValue(
-                    LaunchConfiguration('min_goal_distance_m'), value_type=float,
-                ),
-            }],
-        ),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(PathJoinSubstitution([
-                FindPackageShare('hgvd_exploration'), 'launch', 'rviz.launch.py',
-            ])),
-            condition=IfCondition(LaunchConfiguration('rviz')),
-            launch_arguments={
-                'use_sim_time': LaunchConfiguration('use_sim_time'),
-                'map_topic': LaunchConfiguration('map_topic'),
-            }.items(),
-        ),
+        *[
+            DeclareLaunchArgument(name, default_value='', description=description)
+            for name, (_, description) in PARAMETER_ARGUMENTS.items()
+        ],
+        OpaqueFunction(function=launch_explorer),
     ])
