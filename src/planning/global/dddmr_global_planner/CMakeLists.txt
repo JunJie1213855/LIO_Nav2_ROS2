@@ -184,9 +184,9 @@ add_library(layers SHARED
 )
 
 target_link_libraries(layers
-  cluster_marking 
+  cluster_marking
   cluster_kdtree_marking
-  depth_camera_buffer 
+  depth_camera_buffer
   stacked_perception_ros
   OpenMP::OpenMP_CXX
 )
@@ -269,7 +269,7 @@ add_executable(global_planner_node
   src/global_planner_node.cpp
 )
 
-target_link_libraries(global_planner_node 
+target_link_libraries(global_planner_node
   dynamic_window_aware_global_planner
 )
 
@@ -281,7 +281,7 @@ add_executable(occupancy2ground
   utils/occupancy2ground.cpp
 )
 
-target_link_libraries(occupancy2ground 
+target_link_libraries(occupancy2ground
   ${PCL_LIBRARIES}
   yaml-cpp
   OpenMP::OpenMP_CXX
@@ -295,7 +295,7 @@ add_executable(dummy_pc_publisher
   test/dummy_pc_pub.cpp
 )
 
-target_link_libraries(dummy_pc_publisher 
+target_link_libraries(dummy_pc_publisher
   ${PCL_LIBRARIES}
 )
 
@@ -362,7 +362,7 @@ install(DIRECTORY launch config rviz data DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY perception/launch/ DESTINATION share/${PROJECT_NAME}/launch)
 install(DIRECTORY perception/config/ DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY perception/rviz/ DESTINATION share/${PROJECT_NAME}/rviz)
-install(DIRECTORY perception/map/ DESTINATION share/${PROJECT_NAME}/map)
+# install(DIRECTORY perception/map/ DESTINATION share/${PROJECT_NAME}/map)
 install(PROGRAMS script/example_client.py script/dwa_global_planner_client.py DESTINATION lib/${PROJECT_NAME})
 pluginlib_export_plugin_description_file(dddmr_global_planner perception/perception_3d_plugins.xml)
 
