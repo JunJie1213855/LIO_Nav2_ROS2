@@ -36,18 +36,22 @@ def launch_setup(context):
 
     rviz_config_path = os.path.join(pkg_share_path, 'rviz', 'nav2.rviz')
     world_path = os.path.abspath(LaunchConfiguration('world_path').perform(context))
+    # map_scene_1 uses a scaled terrain mesh: surface at (0, 0) is about
+    # z=1.225 m. Spawn above the nearby slope instead of inside the mesh.
+    spawn_z = LaunchConfiguration('spawn_z').perform(context)
+    if spawn_z.lower() == 'auto':
+        spawn_z = '1.6' if os.path.basename(world_path) == 'map_scene_1.world' else '0.05'
+    spawn_values = {
+        '-x': LaunchConfiguration('spawn_x').perform(context),
+        '-y': LaunchConfiguration('spawn_y').perform(context),
+        '-z': spawn_z,
+        '-Y': LaunchConfiguration('spawn_yaw').perform(context),
+    }
     spawn_pose = []
-    if os.path.basename(world_path) == 'rough_terrain.world':
-        # Spiral entry: radius 23 m, theta=-pi/2. Face the inward spiral
-        # tangent (dx/dt, dy/dt)=(69*pi, 14), with 5 cm ground clearance.
-        spawn_pose = ['-x', '0', '-y', '-23', '-z', '0.05',
-                      '-Y', str(math.atan2(14, 69 * math.pi))]
-        for mesh_name in ['rough_terrain_mesh.stl', 'rough_terrain_fence.stl']:
-            mesh_path = os.path.join(os.path.dirname(world_path), mesh_name)
-            if not os.path.isfile(mesh_path):
-                raise RuntimeError(
-                    f'缺少地形或围栏网格: {mesh_path}。请运行源码 worlds/ 目录中的 '
-                    'generate_rough_terrain.py，再 colcon build --packages-select get_urdf。')
+    for flag, value in spawn_values.items():
+        if not math.isfinite(float(value)):
+            raise ValueError(f'Invalid spawn pose {flag}: {value}')
+        spawn_pose.extend([flag, value])
 
     # Resolve package assets while retaining Gazebo's built-in shaders/materials.
     # Setting GAZEBO_RESOURCE_PATH replaces Gazebo's fallback system paths, even
@@ -127,6 +131,12 @@ def generate_launch_description():
             'robot',
             default_value='simple_car',
             description='URDF 模型名（model/<robot>.urdf），例如 diff_robot_2d'),
+
+        DeclareLaunchArgument('spawn_x', default_value='0.0', description='出生点 X (m)'),
+        DeclareLaunchArgument('spawn_y', default_value='0.0', description='出生点 Y (m)'),
+        DeclareLaunchArgument('spawn_z', default_value='auto',
+                              description='出生点 Z (m)；auto: map1 为 1.6，其余为 0.05'),
+        DeclareLaunchArgument('spawn_yaw', default_value='0.0', description='出生朝向 (rad)'),
 
         DeclareLaunchArgument('gui', default_value='true', description='Show Gazebo GUI'),
         DeclareLaunchArgument('lidar_horizontal_samples', default_value='0',
