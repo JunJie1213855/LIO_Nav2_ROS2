@@ -1,0 +1,779 @@
+{
+  "worlds": [
+    "map_scene_1.world",
+    "map_scene_2.world",
+    "map_scene_3.world",
+    "map_scene_4.world"
+  ],
+  "system_resources": [
+    "media/materials/scripts/gazebo.material"
+  ],
+  "licenses": [
+    "LICENSE.LRAE_ROS2",
+    "LICENSE.gazebo_models"
+  ],
+  "files": [
+    {
+      "path": "bus/materials/textures/bus.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/bus/materials/textures/bus.png",
+      "bytes": 408028,
+      "sha256": "c813adaf24a82e949a966e3ff4d328e913dffd036e1b44c0f061a55c1f4356bf"
+    },
+    {
+      "path": "bus/meshes/bus.mtl",
+      "source": "/home/ros/.gazebo/models/gazebo_models/bus/meshes/bus.mtl",
+      "bytes": 651,
+      "sha256": "cad56d075f6ee3d9639754c8ca2a2b5cf67c7abcefd2182f8a7c134661666932"
+    },
+    {
+      "path": "bus/meshes/bus.obj",
+      "source": "/home/ros/.gazebo/models/gazebo_models/bus/meshes/bus.obj",
+      "bytes": 90070,
+      "sha256": "2ed4adf097b10d0d7b43dec5f40ce8d3bf238c230429815dafaf19a85a726159"
+    },
+    {
+      "path": "bus/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/bus/model.config",
+      "bytes": 367,
+      "sha256": "1b845aae099b3b75ad79dae6625f84a1650f8f780debc8c516968f243bfd0c48"
+    },
+    {
+      "path": "bus/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/bus/model.sdf",
+      "bytes": 574,
+      "sha256": "f59ab80948d2fdcdb2b65e6843bdde800020406569e9b0e7b4af48c6c485c9d2"
+    },
+    {
+      "path": "gazebo/materials/textures/gazebo_diffuse.jpg",
+      "source": "/home/ros/.gazebo/models/gazebo_models/gazebo/materials/textures/gazebo_diffuse.jpg",
+      "bytes": 340887,
+      "sha256": "3ff4c81e8bdd3f7e2ccfec9a95847999dcb83098a8ea29303ff085c040e75ad4"
+    },
+    {
+      "path": "gazebo/materials/textures/gazebo_spec.jpg",
+      "source": "/home/ros/.gazebo/models/gazebo_models/gazebo/materials/textures/gazebo_spec.jpg",
+      "bytes": 202891,
+      "sha256": "05397157a9d9190c225f97ab94b4a588ccad13a326c377d715fb9f6e5afd4363"
+    },
+    {
+      "path": "gazebo/meshes/gazebo.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/gazebo/meshes/gazebo.dae",
+      "bytes": 230664,
+      "sha256": "e533890f0b86fe5602ef4ce7eb70e825233d36858756d52a29a14eb8d1df2167"
+    },
+    {
+      "path": "gazebo/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/gazebo/model.config",
+      "bytes": 267,
+      "sha256": "855feb443d764817b4007892d1b47a457609594f33332b5cc4479b1563d3f29e"
+    },
+    {
+      "path": "gazebo/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/gazebo/model.sdf",
+      "bytes": 575,
+      "sha256": "25b0fe71e59ec5e60bb2ae4e669435de347cf7c32d6cd7e0ddf9938516c71513"
+    },
+    {
+      "path": "grey_wall/materials/scripts/grey_wall.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/materials/scripts/grey_wall.material",
+      "bytes": 193,
+      "sha256": "2bbe9e185e3ebfc8f9d097edf83c41b9dfa25e55e038d8562b17feee79f7874b"
+    },
+    {
+      "path": "grey_wall/materials/textures/grey_wall.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/materials/textures/grey_wall.png",
+      "bytes": 3591251,
+      "sha256": "4a6bc8865cbe1efcf35ace21a94ce25013cbc525ce37c619e937ccbde8ac27ad"
+    },
+    {
+      "path": "grey_wall/model-1_3.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/model-1_3.sdf",
+      "bytes": 778,
+      "sha256": "246be2ab61586f6fe768df691f5258467a2ae744e97b0d5179ddc067bbead415"
+    },
+    {
+      "path": "grey_wall/model-1_4.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/model-1_4.sdf",
+      "bytes": 778,
+      "sha256": "7430828efc58b6e3ad3111419ed043c3b51cd00b01cc7a6b427a15772f34c587"
+    },
+    {
+      "path": "grey_wall/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/model.config",
+      "bytes": 360,
+      "sha256": "b91ab3fc9bba27a6f814f5fb417c066aee012056d60ae094811d2d6baf7004a8"
+    },
+    {
+      "path": "grey_wall/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/grey_wall/model.sdf",
+      "bytes": 778,
+      "sha256": "957ef0f98a2327d2e64c1dec7d2973b58086ab57c7f292daab4dc2fee751f3c2"
+    },
+    {
+      "path": "number1/materials/scripts/textures.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number1/materials/scripts/textures.material",
+      "bytes": 128,
+      "sha256": "924aebcf0e0663280b7ace8133acef487fef64c9ddcf35b80592f9dd282312bd"
+    },
+    {
+      "path": "number1/materials/textures/number1.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number1/materials/textures/number1.png",
+      "bytes": 11178,
+      "sha256": "6e2a89456eae9041ea9de733e983985a8455a9aed5f23528021f69f2e47766c6"
+    },
+    {
+      "path": "number1/meshes/number.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number1/meshes/number.dae",
+      "bytes": 5362,
+      "sha256": "9d4df25ea1f191fca511a1ba2eed58ab23fdf5147d6daa87d88f9df083b11597"
+    },
+    {
+      "path": "number1/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number1/model.config",
+      "bytes": 292,
+      "sha256": "fbfd6009018d2eb54a8f42a5d596ede19e82414eb873e7fe9bba769fe9a07163"
+    },
+    {
+      "path": "number1/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number1/model.sdf",
+      "bytes": 583,
+      "sha256": "261c5e7ba2db0365e845f4b98d1a4611a8a8412f3c87fcf929bdaa7682481fce"
+    },
+    {
+      "path": "number3/materials/scripts/textures.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number3/materials/scripts/textures.material",
+      "bytes": 130,
+      "sha256": "ec91a4d72d271b10c6d2ece8ea520da78a08a98e03ee123bca2840eea39b9cf0"
+    },
+    {
+      "path": "number3/materials/textures/number3.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number3/materials/textures/number3.png",
+      "bytes": 34144,
+      "sha256": "8707e727769bf98e4dce43628dffab2edac3588c66dcfcc93d2dc6f69865b0f2"
+    },
+    {
+      "path": "number3/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number3/model.config",
+      "bytes": 292,
+      "sha256": "c7a1d4a8d414ada630ddfc7b7ef5bab09dab8b0dcbda3890a78e857374927bf0"
+    },
+    {
+      "path": "number3/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number3/model.sdf",
+      "bytes": 585,
+      "sha256": "59374ef16037be3b1d7a61090ef937395ed34e8098946266987f57d3efcd2a9b"
+    },
+    {
+      "path": "number4/materials/scripts/textures.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number4/materials/scripts/textures.material",
+      "bytes": 129,
+      "sha256": "4bb74096088ace150d928db97d6323aed006e8e416a0cff16f97026867f00a84"
+    },
+    {
+      "path": "number4/materials/textures/number4.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number4/materials/textures/number4.png",
+      "bytes": 19928,
+      "sha256": "f3310230970141c8a399ae3dc6c4ee93d2d92a1df4c4fc1829adb7a18465c28e"
+    },
+    {
+      "path": "number4/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number4/model.config",
+      "bytes": 292,
+      "sha256": "d801c712df4e61024a3bfed946680d85317ee8dd633944164c5a6fe402fefceb"
+    },
+    {
+      "path": "number4/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number4/model.sdf",
+      "bytes": 584,
+      "sha256": "bb5a139ce3aeed233a67d4d0c3785b06f7065e97a92eddd5683d7d153f5914f0"
+    },
+    {
+      "path": "number6/materials/scripts/textures.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number6/materials/scripts/textures.material",
+      "bytes": 128,
+      "sha256": "999506556ee3eac62f7a314cf670f1681b8d182538ffbb3da451699ef36b3175"
+    },
+    {
+      "path": "number6/materials/textures/number6.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number6/materials/textures/number6.png",
+      "bytes": 37050,
+      "sha256": "d3d0a7b0b0e35577ffee9d171b4f06c35723a2cb238d49b037305f9647a17e7c"
+    },
+    {
+      "path": "number6/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number6/model.config",
+      "bytes": 292,
+      "sha256": "eeb0727228c4bd706849757c0275d9e70dd0aea9ca7d00c91473bd657621ec03"
+    },
+    {
+      "path": "number6/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/number6/model.sdf",
+      "bytes": 583,
+      "sha256": "ce5c18d3d413e4fa63f620050d42184648dd20632935b9d7c19315f85836ca63"
+    },
+    {
+      "path": "oak_tree/materials/scripts/caster_fp.glsl",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/materials/scripts/caster_fp.glsl",
+      "bytes": 242,
+      "sha256": "86818f35f5b6b7e99fa4dd276c6b1090fae157a7b95d199f877b43a5bb1a394f"
+    },
+    {
+      "path": "oak_tree/materials/scripts/caster_vp.glsl",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/materials/scripts/caster_vp.glsl",
+      "bytes": 290,
+      "sha256": "ed8df153446011e1d7f77c7c12f5387de99a6e3216f98661ed96c59a8b8f1d84"
+    },
+    {
+      "path": "oak_tree/materials/scripts/oak_tree.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/materials/scripts/oak_tree.material",
+      "bytes": 1206,
+      "sha256": "da1045a12bc2e1f889eb855116c13e514a3b1ec8d780d94bf76ccf1a29defb7a"
+    },
+    {
+      "path": "oak_tree/materials/textures/bark_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/materials/textures/bark_diffuse.png",
+      "bytes": 174219,
+      "sha256": "35b52144a8c5522df4e97a9a2125231699ad143f6f7273815a47a5064660f794"
+    },
+    {
+      "path": "oak_tree/materials/textures/branch_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/materials/textures/branch_diffuse.png",
+      "bytes": 20249,
+      "sha256": "f378bfa2f09f309ac79729afc0a4b6b482e5caa47ac6d982cadf1ebea880d872"
+    },
+    {
+      "path": "oak_tree/meshes/oak_tree.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/meshes/oak_tree.dae",
+      "bytes": 123413,
+      "sha256": "b3edcfcf4875d2898103ee841ae6530d251730548c0575de8334d4e96d19bd27"
+    },
+    {
+      "path": "oak_tree/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/model.config",
+      "bytes": 276,
+      "sha256": "f258f8caff9d910972c484baa4624a966731efd95a06cb66e6ab1cf26134f7c7"
+    },
+    {
+      "path": "oak_tree/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/oak_tree/model.sdf",
+      "bytes": 1320,
+      "sha256": "f9e911ff3310451a8f6ca15545fbf478ff55ca4ebd471697aa3ab58be94fe532"
+    },
+    {
+      "path": "person_standing/materials/textures/eyebrow001.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/eyebrow001.png",
+      "bytes": 238358,
+      "sha256": "b2b15dd52470d6d073d18ebf56bcb1f3b45567cd42a2c75557c0ed2adc0f1ec1"
+    },
+    {
+      "path": "person_standing/materials/textures/green_eye.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/green_eye.png",
+      "bytes": 682300,
+      "sha256": "97b79fb62dde7211c142ce398b9506d42a74bdc478230e90ec69377ffdce4e22"
+    },
+    {
+      "path": "person_standing/materials/textures/jeans01_normals.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/jeans01_normals.png",
+      "bytes": 4017244,
+      "sha256": "2aa953834fa0bcf240fe069dc1ef283d801573e077bc5f9da04847370e9837d1"
+    },
+    {
+      "path": "person_standing/materials/textures/jeans_basic_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/jeans_basic_diffuse.png",
+      "bytes": 4501616,
+      "sha256": "c4b2f9126873078ecf8a3678e28622196fa6cb47e131b6067d6ffe81919b0ca6"
+    },
+    {
+      "path": "person_standing/materials/textures/male02_diffuse_black.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/male02_diffuse_black.png",
+      "bytes": 4040719,
+      "sha256": "37c166c53575369f57cf233e775f87ef225b3fe9f66ff7ba34b3abb12dcd46be"
+    },
+    {
+      "path": "person_standing/materials/textures/teeth.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/teeth.png",
+      "bytes": 1799930,
+      "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43"
+    },
+    {
+      "path": "person_standing/materials/textures/tshirt02_normals.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/tshirt02_normals.png",
+      "bytes": 319746,
+      "sha256": "f31407a3f8ae20736f8f9693906f6ad64569032bc4afd0798c305526fa51d33d"
+    },
+    {
+      "path": "person_standing/materials/textures/tshirt02_texture.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/tshirt02_texture.png",
+      "bytes": 72189,
+      "sha256": "932e21f76307fda21692a3b4db03fcddc68127d410b4ccbf9fb5cf95ecfbc1b1"
+    },
+    {
+      "path": "person_standing/materials/textures/young_lightskinned_male_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/materials/textures/young_lightskinned_male_diffuse.png",
+      "bytes": 4448702,
+      "sha256": "4233a4e1e2d423daf8e5aa25521df93253be54b0ab6490147afae39b076f4fcb"
+    },
+    {
+      "path": "person_standing/meshes/standing.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/meshes/standing.dae",
+      "bytes": 4514010,
+      "sha256": "bc20dd2cd005d70a35627e38cb52d4c84f3d66034b196efa28e11b10b3295c15"
+    },
+    {
+      "path": "person_standing/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/model.config",
+      "bytes": 350,
+      "sha256": "5867d0c4417ded2c20d6d70857ac638eb5c16b460a0af3140dc9552c2f9e5a34"
+    },
+    {
+      "path": "person_standing/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_standing/model.sdf",
+      "bytes": 1075,
+      "sha256": "bd2499f97a041d557881c2303a6b314c15df6e7f16f34413d19ee97834720cec"
+    },
+    {
+      "path": "person_walking/materials/textures/eyebrow001.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/eyebrow001.png",
+      "bytes": 238358,
+      "sha256": "b2b15dd52470d6d073d18ebf56bcb1f3b45567cd42a2c75557c0ed2adc0f1ec1"
+    },
+    {
+      "path": "person_walking/materials/textures/green_eye.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/green_eye.png",
+      "bytes": 682300,
+      "sha256": "97b79fb62dde7211c142ce398b9506d42a74bdc478230e90ec69377ffdce4e22"
+    },
+    {
+      "path": "person_walking/materials/textures/jeans01_normals.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/jeans01_normals.png",
+      "bytes": 4017244,
+      "sha256": "2aa953834fa0bcf240fe069dc1ef283d801573e077bc5f9da04847370e9837d1"
+    },
+    {
+      "path": "person_walking/materials/textures/jeans_basic_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/jeans_basic_diffuse.png",
+      "bytes": 4501616,
+      "sha256": "c4b2f9126873078ecf8a3678e28622196fa6cb47e131b6067d6ffe81919b0ca6"
+    },
+    {
+      "path": "person_walking/materials/textures/male02_diffuse_black.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/male02_diffuse_black.png",
+      "bytes": 4040719,
+      "sha256": "37c166c53575369f57cf233e775f87ef225b3fe9f66ff7ba34b3abb12dcd46be"
+    },
+    {
+      "path": "person_walking/materials/textures/teeth.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/teeth.png",
+      "bytes": 1799930,
+      "sha256": "d0afb57869c6fbb56b98f5efc4aec629ee7593e70d8dd2bfb9de923acfb65f43"
+    },
+    {
+      "path": "person_walking/materials/textures/tshirt02_normals.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/tshirt02_normals.png",
+      "bytes": 319746,
+      "sha256": "f31407a3f8ae20736f8f9693906f6ad64569032bc4afd0798c305526fa51d33d"
+    },
+    {
+      "path": "person_walking/materials/textures/tshirt02_texture.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/tshirt02_texture.png",
+      "bytes": 72189,
+      "sha256": "932e21f76307fda21692a3b4db03fcddc68127d410b4ccbf9fb5cf95ecfbc1b1"
+    },
+    {
+      "path": "person_walking/materials/textures/young_lightskinned_male_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/materials/textures/young_lightskinned_male_diffuse.png",
+      "bytes": 4448702,
+      "sha256": "4233a4e1e2d423daf8e5aa25521df93253be54b0ab6490147afae39b076f4fcb"
+    },
+    {
+      "path": "person_walking/meshes/walking.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/meshes/walking.dae",
+      "bytes": 4483436,
+      "sha256": "e2ae109264af6d8a625523a72e30a5ffa1a4ec34278f9bf1e10e614fa074c379"
+    },
+    {
+      "path": "person_walking/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/model.config",
+      "bytes": 348,
+      "sha256": "413e06f05598f816bb70332fdca95acfadfa544f8f7f781874c2644f94e78f84"
+    },
+    {
+      "path": "person_walking/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/person_walking/model.sdf",
+      "bytes": 1061,
+      "sha256": "edebb13dae917fb3f07814e5182d0fca7cdcc61fde918d8b69815391e07b3e59"
+    },
+    {
+      "path": "pine_tree/materials/scripts/pine_tree.material",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/materials/scripts/pine_tree.material",
+      "bytes": 314,
+      "sha256": "ce9df2f64da08083bddebc404032bf535cf5d3657a578811733b42d43acd28f1"
+    },
+    {
+      "path": "pine_tree/materials/textures/bark_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/materials/textures/bark_diffuse.png",
+      "bytes": 174219,
+      "sha256": "344e17ef587dc7d0e2e36d3094c7aa0d0dbd048b3f5af05e917a84f21d9abd17"
+    },
+    {
+      "path": "pine_tree/materials/textures/branch_2_diffuse.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/materials/textures/branch_2_diffuse.png",
+      "bytes": 354118,
+      "sha256": "aece9329148a3cb072c252029bd00624d7e62541b25c3303c0e0152e6bdd0c99"
+    },
+    {
+      "path": "pine_tree/meshes/pine_tree.dae",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/meshes/pine_tree.dae",
+      "bytes": 90918,
+      "sha256": "59ed97a15067ff158d2e165f651bb71756ebbe8261146672e0cce085eb1e99c4"
+    },
+    {
+      "path": "pine_tree/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/model.config",
+      "bytes": 290,
+      "sha256": "01d6020e5589492b84a6a36bffacdcfd68f0a18abba9e3057806e818b2966528"
+    },
+    {
+      "path": "pine_tree/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/pine_tree/model.sdf",
+      "bytes": 1333,
+      "sha256": "f2fea2127535dc48102afab0b0376d6e5385b31135df40956bccf8067b9d8943"
+    },
+    {
+      "path": "suv/materials/textures/suv.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/materials/textures/suv.png",
+      "bytes": 753400,
+      "sha256": "ddf8c7c2646190e7f315fbc4a523dda92c1172a510eff2bdbe9898e7495ebcee"
+    },
+    {
+      "path": "suv/materials/textures/wheels_01.png",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/materials/textures/wheels_01.png",
+      "bytes": 879381,
+      "sha256": "9b76e5f5e37f226d1fc9ff31c9d91c904a104bf930833c0c8b5cf4bb24793d85"
+    },
+    {
+      "path": "suv/meshes/suv.mtl",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/meshes/suv.mtl",
+      "bytes": 595,
+      "sha256": "c0086b5af6c86e4b7eb6a93987e4f8325aba9019031e4623293fb3308651452e"
+    },
+    {
+      "path": "suv/meshes/suv.obj",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/meshes/suv.obj",
+      "bytes": 146513,
+      "sha256": "37ab9ef37a4880f9c4f191e441f51d3afa05973793c004a7606a893f19b63e7c"
+    },
+    {
+      "path": "suv/model.config",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/model.config",
+      "bytes": 262,
+      "sha256": "2a0dc091922174fde22b6a97e0cd811e85b9a8c04122300fe2620f3d11e061ea"
+    },
+    {
+      "path": "suv/model.sdf",
+      "source": "/home/ros/.gazebo/models/gazebo_models/suv/model.sdf",
+      "bytes": 666,
+      "sha256": "b78f03963f747d7a33f0f590472326aac9381bb665284bd8d775770b410987a9"
+    },
+    {
+      "path": "map_xingxing/materials/scripts/map.material",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_xingxing/materials/scripts/map.material",
+      "bytes": 171,
+      "sha256": "62adc8c59bc25ab4a240156d6e28cb6e036fcb2913681b92ab01c1ea267e01be"
+    },
+    {
+      "path": "map_xingxing/materials/textures/texture.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_xingxing/materials/textures/texture.jpg",
+      "bytes": 317486,
+      "sha256": "53d58b5035c904260ea1be8ecfd9155b3a52944e009e7d8ea11366be7e7943ce"
+    },
+    {
+      "path": "map_xingxing/meshes/map_xingxing.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_xingxing/meshes/map_xingxing.dae",
+      "bytes": 2857329,
+      "sha256": "9bff7826a797a7f286dd1586d4578b76d0a1f65a8234cc79d63bc1d3aa2b485b"
+    },
+    {
+      "path": "map_xingxing/model-1_4.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_xingxing/model-1_4.sdf",
+      "bytes": 1191,
+      "sha256": "31a2f9143746a799704aa841973e9cc71f5ea71a024e890da5aef751459c5b77"
+    },
+    {
+      "path": "map_xingxing/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_xingxing/model.config",
+      "bytes": 134,
+      "sha256": "5ba8d9ada3c1cbf95eb72c4c96b65f4c8aa99c88b66fdb57e01a8d4d5dfb1ec0"
+    },
+    {
+      "path": "map_yewai/materials/scripts/map.material",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_yewai/materials/scripts/map.material",
+      "bytes": 168,
+      "sha256": "4abb6a650905b0d10fa064d156bc4dbe3bccb1961270c4cb0507f8dd5b59c802"
+    },
+    {
+      "path": "map_yewai/materials/textures/texture.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_yewai/materials/textures/texture.jpg",
+      "bytes": 153985,
+      "sha256": "248efa7ef11aa887d338edde0eedae502c7072fbfbf62e969c23b374a2d118fd"
+    },
+    {
+      "path": "map_yewai/meshes/map_yewai.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_yewai/meshes/map_yewai.dae",
+      "bytes": 4707907,
+      "sha256": "b26e072cf3db5686110c9b53551e96a9c96cda2aa29ce5276cc6ce240e029f04"
+    },
+    {
+      "path": "map_yewai/model-1_4.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_yewai/model-1_4.sdf",
+      "bytes": 1165,
+      "sha256": "9de9439e38f5f3adaee6ba5c9e0c8520dacfeedc2cf1c9b98eef6981bbb912fa"
+    },
+    {
+      "path": "map_yewai/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/LRAE_ROS2/simworld/models/map_yewai/model.config",
+      "bytes": 131,
+      "sha256": "70251a118eeaed9a063ef947053f9fcd04f9c596d00f19c41c2a64d311bd203c"
+    },
+    {
+      "path": "brick_sphere_1/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_sphere_1/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_sphere_1/brick_sphere_1.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_sphere_1/brick_sphere_1.dae",
+      "bytes": 77905,
+      "sha256": "fca0963f01ffd508f6b168a6336ed18a6df7fdbfa97604658bdbb36da6459739"
+    },
+    {
+      "path": "brick_sphere_1/brick_sphere_1.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_sphere_1/brick_sphere_1.sdf",
+      "bytes": 583,
+      "sha256": "a1ae1d811802adfdbc8add8347f4ef7763ad00b9a49d83199b30841e26814bcb"
+    },
+    {
+      "path": "brick_sphere_1/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_sphere_1/model.config",
+      "bytes": 309,
+      "sha256": "9a419897b339178a94f8639e68d28889f5848d38f3187c0285da66d79f5f5043"
+    },
+    {
+      "path": "brick_wall_2/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_2/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_2/brick_wall_2.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_2/brick_wall_2.dae",
+      "bytes": 6712,
+      "sha256": "86c6106cf18ae0bb4390c914bc2380cdf06ab530fad8f18704ac60ae4d9bdadb"
+    },
+    {
+      "path": "brick_wall_2/brick_wall_2.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_2/brick_wall_2.sdf",
+      "bytes": 567,
+      "sha256": "26e242acb3085a1a4cd57098c641d36793fdc1cdb7e0a05238acaae3eb2964ed"
+    },
+    {
+      "path": "brick_wall_2/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_2/model.config",
+      "bytes": 373,
+      "sha256": "ab3751202fd72a0eaa22a522dd53dbc0f3d64fd2c77d23575f548ca839934bcd"
+    },
+    {
+      "path": "brick_wall_3/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_3/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_3/brick_wall_3.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_3/brick_wall_3.dae",
+      "bytes": 6711,
+      "sha256": "8e68915be4cd6dfa998180c306abdf1352a293f208ac45d3ea7295c051e319eb"
+    },
+    {
+      "path": "brick_wall_3/brick_wall_3.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_3/brick_wall_3.sdf",
+      "bytes": 567,
+      "sha256": "687568741830941affddf8f581c8dfe150d28b73d5cd4f8a5c9a4bf7518f16a8"
+    },
+    {
+      "path": "brick_wall_3/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_3/model.config",
+      "bytes": 373,
+      "sha256": "1f9e573c7e8c68dffd9a334ce5d25d8b4247a1f6686cd70d82af276c57a5cbce"
+    },
+    {
+      "path": "brick_wall_hole_1/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_1/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_1/brick_wall_hole_1.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_1/brick_wall_hole_1.dae",
+      "bytes": 10537,
+      "sha256": "0ed64a98fdfe46bea2503a5ddaa97397e294019b576bb9e8bfbde64d1dbb240e"
+    },
+    {
+      "path": "brick_wall_hole_1/brick_wall_hole_1.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_1/brick_wall_hole_1.sdf",
+      "bytes": 607,
+      "sha256": "638c58f66f3859f7651e63c6c72aecedd0adb2aadb84c15ef3e9c882b9bead43"
+    },
+    {
+      "path": "brick_wall_hole_1/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_1/model.config",
+      "bytes": 360,
+      "sha256": "000a634501963feda6a42c18d816278ccc0e42390ba53fd8b69645254adb087b"
+    },
+    {
+      "path": "brick_wall_hole_2/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_2/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_2/brick_wall_hole_2.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_2/brick_wall_hole_2.dae",
+      "bytes": 10847,
+      "sha256": "cd96c2d444fa1050f7fdb381ef0ba96cbeca7d589606854353084512d0898091"
+    },
+    {
+      "path": "brick_wall_hole_2/brick_wall_hole_2.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_2/brick_wall_hole_2.sdf",
+      "bytes": 607,
+      "sha256": "dc823b0827fd41c61a8418b48ce5765284461a6ee6fbe324952ca6501282d10d"
+    },
+    {
+      "path": "brick_wall_hole_2/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_2/model.config",
+      "bytes": 357,
+      "sha256": "23b49c6f5be97a4b1a23f7631474d49d7622552bfac9916e7a97039dd322e058"
+    },
+    {
+      "path": "brick_wall_hole_4/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_4/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_4/brick_wall_hole_4.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_4/brick_wall_hole_4.dae",
+      "bytes": 10741,
+      "sha256": "f8746c582a55648727ae54af87c27581ba753725449bb460d2eb6407ca8a0a3a"
+    },
+    {
+      "path": "brick_wall_hole_4/brick_wall_hole_4.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_4/brick_wall_hole_4.sdf",
+      "bytes": 607,
+      "sha256": "03fd000464876556468df58368ea864cf1e707219c72a0e12316c3ff424d717c"
+    },
+    {
+      "path": "brick_wall_hole_4/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_4/model.config",
+      "bytes": 530,
+      "sha256": "51405127b8aee502b462860eea1e25d9bab8a269e6e39afd07379994e38307a5"
+    },
+    {
+      "path": "brick_wall_hole_5/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_5/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_5/brick_wall_hole_5.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_5/brick_wall_hole_5.dae",
+      "bytes": 10806,
+      "sha256": "9c8f340f4e0f49f110c545db5044b5dc642956fa4b70908709dcb92765c11fe0"
+    },
+    {
+      "path": "brick_wall_hole_5/brick_wall_hole_5.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_5/brick_wall_hole_5.sdf",
+      "bytes": 607,
+      "sha256": "ffa37e4d1000a2f1cd8dc92e546d70014de436d4e0352bdb3ff3c07ed516511c"
+    },
+    {
+      "path": "brick_wall_hole_5/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_5/model.config",
+      "bytes": 539,
+      "sha256": "8f27fd7a7496c7d40a97d660a83a7ef16f905d20eb62c59e5e8f947af689b1e4"
+    },
+    {
+      "path": "brick_wall_hole_6/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_6/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_6/brick_wall_hole_6.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_6/brick_wall_hole_6.dae",
+      "bytes": 10591,
+      "sha256": "ef37179a1bcc9b3ac817d23f37f2f159080c4ceffda46b7ad7c740b27f3bd876"
+    },
+    {
+      "path": "brick_wall_hole_6/brick_wall_hole_6.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_6/brick_wall_hole_6.sdf",
+      "bytes": 607,
+      "sha256": "616b1f618971c4a0489e9449250d1abca7ce1c5e8b6b853126bf2638f350980e"
+    },
+    {
+      "path": "brick_wall_hole_6/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_6/model.config",
+      "bytes": 530,
+      "sha256": "1097c21176ede2177b36631dfcc7b704881546ac5b58ddff871c95631011e4f2"
+    },
+    {
+      "path": "brick_wall_hole_7/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_7/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_hole_7/brick_wall_hole_7.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_7/brick_wall_hole_7.dae",
+      "bytes": 10581,
+      "sha256": "49fe263e4bf0d663dcfab329449d37b29f75df75d04381ce7e9897565be2a5e6"
+    },
+    {
+      "path": "brick_wall_hole_7/brick_wall_hole_7.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_7/brick_wall_hole_7.sdf",
+      "bytes": 607,
+      "sha256": "9d63cde151b4be0494a1a6d0c3aa7e76ce28deb64b3f5e60f400f7642bc7cb69"
+    },
+    {
+      "path": "brick_wall_hole_7/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_hole_7/model.config",
+      "bytes": 530,
+      "sha256": "937496b8dea6791f478beead4fd20ad9f855c89933bc646fe7a868365720863c"
+    },
+    {
+      "path": "brick_wall_lshaped_1/brick_antique/brick_antique_1.jpg",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_lshaped_1/brick_antique/brick_antique_1.jpg",
+      "bytes": 19265,
+      "sha256": "0a4c5fd9d0048993ce9c3f2f5b18a7bf766b9764250f5a2a0e86674e414b261d"
+    },
+    {
+      "path": "brick_wall_lshaped_1/brick_wall_lshaped_1.dae",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_lshaped_1/brick_wall_lshaped_1.dae",
+      "bytes": 9782,
+      "sha256": "04a427597648bff462843cb2a3d511453403bab75abded108f2f326811562b28"
+    },
+    {
+      "path": "brick_wall_lshaped_1/brick_wall_lshaped_1.sdf",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_lshaped_1/brick_wall_lshaped_1.sdf",
+      "bytes": 631,
+      "sha256": "fe7b23ebc3028a80ef33465bb7a81fdfb1ab4cd27964947a5c40290f7119b749"
+    },
+    {
+      "path": "brick_wall_lshaped_1/model.config",
+      "source": "/home/ros/rosws/LIO_Nav2_ROS2/tmp/Supplementary-Gazebo-Models-for-LRAE/brick_wall_lshaped_1/model.config",
+      "bytes": 382,
+      "sha256": "0eeb204bce01dae42fc4359ac017a3059a675ec0663912168bb0e63963752f6c"
+    }
+  ]
+}

@@ -45,10 +45,15 @@ def launch_setup(context):
             resource_paths.append(path)
     gazebo_resource_path = os.pathsep.join(dict.fromkeys(resource_paths))
 
-    # Gazebo 模型搜索路径
-    dataset_models_path = '/home/ros/dataset/gazebo_models_worlds_collection/models'
-    pkg_models_path = os.path.join(pkg_share_path, 'models')
-    gazebo_model_path = f'{pkg_models_path}:{dataset_models_path}'
+    # Ship the world assets with get_urdf; prefer the selected world's adjacent deps.
+    model_paths = [
+        os.path.join(os.path.dirname(world_path), 'deps'),
+        os.path.join(pkg_share_path, 'worlds', 'deps'),
+        os.path.join(pkg_share_path, 'models'),
+    ]
+    model_paths.extend(filter(None, context.environment.get('GAZEBO_MODEL_PATH', '').split(os.pathsep)))
+    gazebo_model_path = os.pathsep.join(dict.fromkeys(
+        path for path in model_paths if os.path.isdir(path)))
 
     return [
         SetEnvironmentVariable('GAZEBO_RESOURCE_PATH', gazebo_resource_path),
@@ -94,7 +99,7 @@ def launch_setup(context):
 
 def generate_launch_description():
     pkg_share_path = get_package_share_directory('get_urdf')
-    default_world_path = os.path.join(pkg_share_path, 'worlds', 'test_world.world')
+    default_world_path = os.path.join(pkg_share_path, 'worlds', 'map_scene_4.world')
 
     return LaunchDescription([
         DeclareLaunchArgument(
