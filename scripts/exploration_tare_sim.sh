@@ -3,6 +3,17 @@
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WS="$(dirname -- "$SCRIPT_DIR")"
 SESS=tare
+# 轻量雷达：5760 点/帧，保留 10 Hz；设为 360 / 50 可恢复原始密度。
+LIDAR_HORIZONTAL_SAMPLES=${LIDAR_HORIZONTAL_SAMPLES:-180}
+LIDAR_VERTICAL_SAMPLES=${LIDAR_VERTICAL_SAMPLES:-32}
+# GAZEBO_GUI=false ./scripts/exploration_tare_sim.sh 可仅保留 RViz。
+GAZEBO_GUI=${GAZEBO_GUI:-true}
+if [[ ! $LIDAR_HORIZONTAL_SAMPLES =~ ^[1-9][0-9]*$ ||
+      ! $LIDAR_VERTICAL_SAMPLES =~ ^[1-9][0-9]*$ ||
+      ! $GAZEBO_GUI =~ ^(true|false)$ ]]; then
+  echo "雷达采样数必须为正整数，GAZEBO_GUI 必须为 true 或 false" >&2
+  exit 1
+fi
 export LIBGL_ALWAYS_SOFTWARE=0
 # export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
@@ -17,7 +28,7 @@ W() { tmux new-window -t "$SESS" -n "$1" \
 
 # ============== Gazebo ==============
 tmux new-session -d -s "$SESS" -n "Gazebo" \
-  "bash -c 'cd $WS && source install/setup.bash && ros2 launch get_urdf get_urdf_launch.py rviz:=false; exec bash'"
+  "bash -c 'cd $WS && source install/setup.bash && ros2 launch get_urdf get_urdf_launch.py rviz:=false gui:=$GAZEBO_GUI lidar_horizontal_samples:=$LIDAR_HORIZONTAL_SAMPLES lidar_vertical_samples:=$LIDAR_VERTICAL_SAMPLES; exec bash'"
 sleep 10
 
 # ============== Fast lio ==============

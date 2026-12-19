@@ -1,5 +1,6 @@
 import math
 import os
+import xml.etree.ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, SetEnvironmentVariable, TimerAction
@@ -17,6 +18,21 @@ def launch_setup(context):
 
     with open(urdf_file_path, 'r') as infp:
         robot_desc = infp.read()
+
+    # Optional ray-count overrides; zero keeps the selected robot's defaults.
+    robot_xml = ET.fromstring(robot_desc)
+    for axis in ('horizontal', 'vertical'):
+        samples = int(LaunchConfiguration(f'lidar_{axis}_samples').perform(context))
+        if samples < 0:
+            raise ValueError(f'lidar_{axis}_samples must be zero or positive')
+        if samples:
+            elements = robot_xml.findall(
+                f".//sensor[@type='ray']/ray/scan/{axis}/samples")
+            if not elements:
+                raise ValueError(f'No {axis} ray sensor samples in {robot}')
+            for element in elements:
+                element.text = str(samples)
+    robot_desc = ET.tostring(robot_xml, encoding='unicode')
 
     rviz_config_path = os.path.join(pkg_share_path, 'rviz', 'nav2.rviz')
     world_path = os.path.abspath(LaunchConfiguration('world_path').perform(context))
@@ -113,6 +129,10 @@ def generate_launch_description():
             description='URDF 模型名（model/<robot>.urdf），例如 diff_robot_2d'),
 
         DeclareLaunchArgument('gui', default_value='true', description='Show Gazebo GUI'),
+        DeclareLaunchArgument('lidar_horizontal_samples', default_value='0',
+                              description='Horizontal rays; 0 keeps URDF default'),
+        DeclareLaunchArgument('lidar_vertical_samples', default_value='0',
+                              description='Vertical rays; 0 keeps URDF default'),
 
         DeclareLaunchArgument(
             'rviz',
