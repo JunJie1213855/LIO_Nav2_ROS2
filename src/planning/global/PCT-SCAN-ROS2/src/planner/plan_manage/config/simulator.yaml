@@ -1,0 +1,76 @@
+# 随机障碍地图生成器(基于 mockamap)
+mockamap_node:
+  ros__parameters:
+    use_sim_time: false       # 是否使用仿真时钟
+    seed: 127                 # 随机种子,固定以保证地图可复现
+    update_freq: 0.5          # [Hz] 地图刷新频率
+    resolution: 0.1           # [m] 地图栅格分辨率
+    x_length: 40              # [m] 地图 x 方向长度
+    y_length: 40              # [m] 地图 y 方向长度
+    z_length: 5               # [m] 地图 z 方向高度
+    type: 2                   # 障碍生成算法类型(2 = Perlin 噪声)
+    complexity: 0.05          # 噪声复杂度/起伏程度
+    fill: 0.12                # 障碍填充比例
+    fractal: 1                # 是否启用分形叠加(1 开)
+    attenuation: 0.1          # 噪声衰减系数
+    width_min: 0.2            # [m] 障碍最小宽度
+    width_max: 0.8            # [m] 障碍最大宽度
+    height_min: 2.0           # [m] 障碍最小高度
+    height_max: 2.0           # [m] 障碍最大高度
+    obstacle_number: 500      # 障碍数量
+    surface_resolution: 0.05  # [m] 障碍表面生成分辨率
+
+# 点云渲染(模拟激光雷达/深度相机),输出合成点云
+pcl_render_node:
+  ros__parameters:
+    use_sim_time: false       # 是否使用仿真时钟
+    quadrotor_name: quad_0    # 载体名称(决定话题前缀)
+    sensor_type: lidar        # 传感器类型:lidar 或 depth
+    body_pose_topic: body_pose # 机身位姿输入话题
+    map.resolution: 0.1       # [m] 内部地图分辨率
+    map.x_size: 40.0          # [m] 地图 x 尺寸
+    map.y_size: 40.0          # [m] 地图 y 尺寸
+    map.z_size: 5.0           # [m] 地图 z 尺寸
+    sensing_horizon: 40.0     # [m] 传感器最大探测距离
+    sensing_rate: 10.0        # [Hz] 传感(点云)生成频率
+    estimation_rate: 10.0     # [Hz] 位姿估计频率
+    polar_resolution: 0.2     # [deg] 水平角分辨率
+    yaw_fov: 360.0            # [deg] 水平视场角(360 表示全向)
+    vertical_fov: 90.0        # [deg] 垂直视场角
+    min_raylength: 1.0        # [m] 最小射线长度(盲区)
+    downsample_res: 0.1       # [m] 点云降采样分辨率
+    lidar_pitch: 45.0         # [deg] 雷达俯仰安装角
+    is_360lidar: 1            # 是否 360° 雷达(1 是)
+    use_minicf_pattern: 1     # 使用 MiniCF 扫描模式
+    use_avia_pattern: 0       # 使用 Avia 扫描模式
+    use_vlp32_pattern: 0      # 使用 VLP-32 扫描模式
+    use_os64_pattern: 0       # 使用 OS-64 扫描模式
+    use_os128_pattern: 0      # 使用 OS-128 扫描模式
+    cam_width: 640            # [px] 相机图像宽
+    cam_height: 480           # [px] 相机图像高
+    cam_fx: 387.229248046875  # [px] 相机焦距 x
+    cam_fy: 387.229248046875  # [px] 相机焦距 y
+    cam_cx: 321.04638671875   # [px] 相机主点 x
+    cam_cy: 243.44969177246094 # [px] 相机主点 y
+    dynamic.enable: 0         # 是否启用动态障碍物
+    dynamic.object_size: 0.0  # [m] 动态障碍物尺寸
+    dynamic.object_count: 0   # 动态障碍物数量
+    dynamic.mode: 0           # 动态运动模式
+    dynamic.velocity: 0.0     # [m/s] 动态障碍物速度
+    collision_check.enable: 0 # 是否启用碰撞检测
+    collision_check.range: 0.3 # [m] 碰撞检测范围
+    use_global_map_topic: true # 是否使用全局地图话题(否则用 pcd_map_file)
+    pcd_map_file: ''          # 外部 PCD 地图文件路径(留空则用随机地图)
+
+# 里程计可视化(发布机器人在 RViz 中的位姿与 TF)
+odom_visualization:
+  ros__parameters:
+    use_sim_time: false       # 是否使用仿真时钟
+    frame_id: world           # 父坐标系
+    child_frame_id: base      # 子坐标系(机体系)
+    publish_tf: true          # 是否发布 TF
+    robot_scale: 1.0          # 机器人显示缩放
+    color.r: 0.0              # 显示颜色 R
+    color.g: 0.0              # 显示颜色 G
+    color.b: 0.0              # 显示颜色 B
+    color.a: 1.0              # 显示颜色 A(不透明度)

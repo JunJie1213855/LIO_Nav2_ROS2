@@ -1,0 +1,6 @@
+# 航点模式(navi_mode=2)示例:此文件作为 planner.yaml 的叠加覆盖
+# 用法:ros2 launch scan_planner run.launch.py navi_mode:=2 keypoints_file:=<此文件绝对路径>
+scan_planner_node:
+  ros__parameters:
+    fsm.navi_mode: 2                            # 切换到航点模式
+    fsm.waypoints: [0.0, 0.0, 0.3, 2.0, 0.0, 0.3] # 航点列表,每 3 个一组 (x, y, z) [m],即 (0,0,0.3) 与 (2,0,0.3)

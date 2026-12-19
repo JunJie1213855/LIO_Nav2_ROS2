@@ -1,0 +1,18 @@
+# Overrides for the Gazebo simple_car; SCAN's existing manual mode uses z=0.25.
+scan_planner_node:
+  ros__parameters:
+    fsm.navi_mode: 1
+    fsm.use_controller_progress: true
+    grid_map.sensor_type: lidar
+    grid_map.cloud_is_world: true
+    grid_map.need_extrinsic: false
+    grid_map.frame_id: odom
+    # Conservative swept footprint: lateral width incl. wheels is about 0.46 m.
+    grid_map.double_cylinder_radius: 0.3
+    grid_map.double_cylinder_offset: 0.13
+    manager.max_vel: 0.3
+    optimization.max_vel: 0.3
+closed_loop_controller_car:
+  ros__parameters:
+    odom_frame: odom
+    max_vx: 0.3

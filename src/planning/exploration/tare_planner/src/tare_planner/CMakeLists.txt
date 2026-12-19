@@ -159,6 +159,12 @@ install(DIRECTORY or-tools/lib/
 
 # 让节点从自身所在目录找库
 set_target_properties(tare_planner_node PROPERTIES INSTALL_RPATH "$ORIGIN")
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(tare_scan_goal_bridge test/test_tare_scan_goal_bridge.py
+    TIMEOUT 30
+    ENV ROS_DOMAIN_ID=83 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1)
+endif()
 ament_package()
 
 

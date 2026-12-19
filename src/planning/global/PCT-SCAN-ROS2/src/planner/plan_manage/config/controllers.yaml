@@ -1,0 +1,56 @@
+# 闭环控制器:依据里程计反馈跟踪 B 样条轨迹
+closed_loop_controller:
+  ros__parameters:
+    use_sim_time: false            # 是否使用仿真时钟
+    time_forward: 0.8              # [s] 前馈时间,向前预测的目标点时间
+    heading_error_threshold: 0.8   # [rad] 航向误差超过该值时降速转向
+    kp_pos: 0.8                    # 位置环 P 增益
+    kp_yaw: 1.5                    # 偏航环 P 增益
+    max_vx: 0.75                   # [m/s] 最大前进速度
+    max_vy: 0.35                   # [m/s] 最大横向速度
+    max_vyaw: 1.0                  # [rad/s] 最大偏航角速度
+    finish_dist: 0.15              # [m] 距离终点小于该值判定到达
+
+# 开环控制器:不依赖反馈,直接按 B 样条时间参数播发位姿
+open_loop_controller:
+  ros__parameters:
+    use_sim_time: false            # 是否使用仿真时钟
+    frame_id: world                # 发布位姿的父坐标系
+    child_frame_id: base           # 机器人机体系(子坐标系)
+    publish_rate: 100.0            # [Hz] 位姿发布频率
+    yaw_min_speed: 0.05            # [m/s] 低速时保底偏航的参考速度
+    hold_final_position: true      # 到终点后是否保持末位姿
+    init_x: -19.0                  # [m] 初始位置 x(launch 按 navi_mode 覆盖)
+    init_y: 1.0                    # [m] 初始位置 y(launch 按 navi_mode 覆盖)
+    init_z: 0.3                    # [m] 初始位置 z(launch 按 navi_mode 覆盖)
+    init_yaw: 0.0                  # [rad] 初始偏航角
+
+# Go2 运动学仿真:把 cmd_vel 积分成里程计位姿(仅仿真闭环用)
+go2_kinematic_sim:
+  ros__parameters:
+    use_sim_time: false            # 是否使用仿真时钟
+    init_x: -19.0                  # [m] 初始位置 x
+    init_y: 1.0                    # [m] 初始位置 y
+    init_z: 0.3                    # [m] 初始位置 z
+    init_yaw: 0.0                  # [rad] 初始偏航角
+    max_vx: 0.75                   # [m/s] 速度限幅:前进
+    max_vy: 0.35                   # [m/s] 速度限幅:横向
+    max_vyaw: 1.0                  # [rad/s] 速度限幅:偏航
+    cmd_timeout: 0.3               # [s] cmd_vel 超时时间,超时视为停车
+    sim_rate: 100.0                # [Hz] 积分/发布频率
+    publish_tf: true               # 是否发布 TF(launch 仿真时改 false 避免与 open_loop 冲突)
+    frame_id: world                # TF 父坐标系
+    child_frame_id: base           # TF 子坐标系
+
+# Go2 步态发布:生成腿部关节摆动(可视化/占位)
+go2_gait_publisher:
+  ros__parameters:
+    use_sim_time: false            # 是否使用仿真时钟
+    rate: 60.0                     # [Hz] 发布频率
+    gait_frequency: 2.2            # [Hz] 步态频率(小跑步频)
+    min_walk_speed: 0.05           # [m/s] 判定"行走"的最小速度
+    max_walk_speed: 1.0            # [m/s] 步频缩放上限参考速度
+    always_trot: false             # 是否始终小跑(否则静止时不摆动)
+    hip_swing: 0.08                # [rad] 髋关节摆幅
+    thigh_swing: 0.32              # [rad] 大腿摆幅
+    calf_swing: 0.42               # [rad] 小腿摆幅

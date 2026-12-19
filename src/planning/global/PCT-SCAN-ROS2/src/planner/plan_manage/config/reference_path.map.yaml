@@ -1,0 +1,21 @@
+# 参考路径(navi_mode=3):由 reference_path_publisher.py 发布到 initial_path 话题
+# 用法:ros2 launch scan_planner run.launch.py navi_mode:=3 reference_path_file:=<此文件绝对路径>
+reference_path_publisher:
+  ros__parameters:
+    frame_id: world           # 路径所在坐标系
+    publish_delay_sec: 0.5    # [s] 启动后延迟发布,等待里程计/TF 就绪
+    # Ground/route heights. scan_planner adds grid_map.body_height (0.4 m).
+    # 下方 waypoints 的 z 为"地面/路线高度",规划器会再叠加 grid_map.body_height(0.4 m)
+    # 每 3 个一组 (x, y, z) [m];x 恒为 -5.5,y 从 5.5 递减,z 从 0.10 递增 → 螺旋上升路径
+    waypoints:
+      [-5.5, 5.5, 0.10,      # 起点,y=5.5,z=0.10(实际规划高度 0.10+0.4=0.50)
+       -5.5, 4.5, 0.30,      # z 随 y 下降而升高
+       -5.5, 3.5, 0.40,
+       -5.5, 2.5, 0.55,
+       -5.5, 1.5, 0.70,
+       -5.5, 0.5, 0.85,
+       -5.5, -0.5, 1.00,
+       -5.5, -1.5, 1.20,
+       -5.5, -2.5, 1.40,
+       -5.5, -3.5, 1.55,
+       -5.5, -4.5, 1.55]     # 终点,y=-4.5,z=1.55(最高点后保持高度)

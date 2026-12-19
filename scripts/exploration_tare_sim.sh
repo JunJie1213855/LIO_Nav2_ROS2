@@ -3,6 +3,12 @@
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WS="$(dirname -- "$SCRIPT_DIR")"
 SESS=tare
+LOCAL_PLANNER=${LOCAL_PLANNER:-scan}
+case "$LOCAL_PLANNER" in
+  scan) TARE_LAUNCH=tare_scan_lio_launch.py ;;
+  waypoint) TARE_LAUNCH=tare_planner_lio_launch.py ;;
+  *) echo "LOCAL_PLANNER 必须为 scan 或 waypoint" >&2; exit 1 ;;
+esac
 # 轻量雷达：5760 点/帧，保留 10 Hz；设为 360 / 50 可恢复原始密度。
 LIDAR_HORIZONTAL_SAMPLES=${LIDAR_HORIZONTAL_SAMPLES:-180}
 LIDAR_VERTICAL_SAMPLES=${LIDAR_VERTICAL_SAMPLES:-32}
@@ -19,7 +25,8 @@ export LIBGL_ALWAYS_SOFTWARE=0
 
 # 清理
 killall -9 gzserver gzclient fastlio_mapping lio_interface_node \
-  tare_planner_node sensor_scan_generation_node waypoint_follower 2>/dev/null
+  tare_planner_node sensor_scan_generation_node waypoint_follower \
+  scan_planner_node closed_loop_controller_car closed_loop_controller 2>/dev/null
 sleep 2
 tmux kill-session -t "$SESS" 2>/dev/null
 
@@ -40,15 +47,21 @@ W "lio_if"    "ros2 launch lio_interface lio_interface_launch.py"
 # ============== sensor scan ==============
 W "sensor"    "ros2 launch sensor_scan_generation sensor_scan_generation_launch.py"
 
+# ============== SCAN 局部规划与小车控制 ==============
+if [[ $LOCAL_PLANNER == scan ]]; then
+  W "Scan-Planner" "ros2 launch scan_planner scan_planner_car_lio_launch.py"
+fi
+
 # ============== tare planner ==============
 sleep 3
-W "TARE"      "ros2 launch tare_planner tare_planner_lio_launch.py"
+W "TARE"      "ros2 launch tare_planner $TARE_LAUNCH"
 
 # ============== tare 可视化 ==============
 W "RViz"     "rviz2 -d $WS/src/planning/exploration/tare_planner/src/tare_planner/rviz/tare_planner_ground.rviz"
 
 echo "========================================="
 echo " Gazebo + FAST-LIO + TARE 自主探索"
+echo " 局部控制: $LOCAL_PLANNER"
 echo " 15 秒后自动触发探索"
 echo " attach: docker exec -it lio_nav2 tmux attach -t $SESS"
 echo "========================================="

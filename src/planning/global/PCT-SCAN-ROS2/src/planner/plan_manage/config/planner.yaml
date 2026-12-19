@@ -1,0 +1,73 @@
+scan_planner_node:
+  ros__parameters:
+    use_sim_time: false                              # 是否使用仿真时钟(/clock);仿真模式由 launch 覆盖
+
+    # ---- 有限状态机 / 导航模式 ----
+    fsm.navi_mode: 1                                 # 导航模式:1=单目标点(听 move_base_simple/goal);2=航点列表(keypoints_file);3=参考路径跟随(reference_path_file)
+    fsm.thresh_replan: 1.0                           # [m] 与当前轨迹偏差超过该距离时触发重规划
+    fsm.thresh_no_replan: 0.1                        # [m] 偏差死区,小于此值不重规划
+    fsm.planning_horizon: 3.5                        # [m] 局部规划前视距离
+    fsm.emergency_time: 1.0                           # [s] 紧急制动判定时间窗
+    fsm.fail_safe: true                              # 规划连续失败时是否进入安全模式(急停)
+    fsm.max_replan_fail_count: 1000                  # 连续重规划失败次数上限,超过则触发 fail_safe
+
+    # ---- 局部滑动占据栅格地图 ----
+    grid_map.resolution: 0.05                        # [m] 栅格分辨率
+    grid_map.sliding_map_size_x: 10.0                # [m] 滑动窗口 x 方向总尺寸
+    grid_map.sliding_map_size_y: 10.0                # [m] 滑动窗口 y 方向总尺寸
+    grid_map.sliding_map_size_z: 5.0                 # [m] 滑动窗口 z 方向总尺寸
+    grid_map.local_update_range_x: 5.0               # [m] 单次局部更新范围 x
+    grid_map.local_update_range_y: 5.0               # [m] 单次局部更新范围 y
+    grid_map.local_update_range_z: 2.5               # [m] 单次局部更新范围 z
+    grid_map.map_sliding_en: true                    # 是否启用地图跟随机器人滑动
+    grid_map.map_sliding_thresh: 0.2                 # [m] 机器人越出中心超过该阈值时触发滑动
+    grid_map.double_cylinder_radius: 0.25            # [m] 机器人碰撞模型:双圆柱单圆半径
+    grid_map.double_cylinder_offset: 0.18            # [m] 机器人碰撞模型:前后两圆的纵向偏移
+    grid_map.body_height: 0.4                        # [m] 机身高度,用于把航点/参考路径的"地面 z"抬到机身中心
+    grid_map.obstacles_inflation_z_up: 0.1           # [m] 障碍物竖直方向向上膨胀量
+    grid_map.obstacles_inflation_z_down: 0.1         # [m] 障碍物竖直方向向下膨胀量
+    grid_map.frame_id: world                         # 世界坐标系名
+    grid_map.sliding_map_frame_id: sliding_map       # 局部滑动地图坐标系名
+    grid_map.ground_height: 0.0                      # [m] 地面参考高度
+    grid_map.sensor_type: lidar                      # 传感器类型:lidar 或 depth(由 launch 覆盖)
+    grid_map.cloud_is_world: true                    # 输入点云是否已在世界系(仿真是,真机否)
+    grid_map.need_extrinsic: false                   # 是否需要传感器外参变换(真机为 true)
+
+    # ---- 相机内参(depth 模式 / 点云重投影用) ----
+    grid_map.cx: 321.04638671875                     # 主点 x [px]
+    grid_map.cy: 243.44969177246094                  # 主点 y [px]
+    grid_map.fx: 387.229248046875                    # 焦距 x [px]
+    grid_map.fy: 387.229248046875                    # 焦距 y [px]
+    grid_map.depth_filter_maxdist: 3.0               # [m] 深度滤波最大距离,超出丢弃
+    grid_map.depth_filter_mindist: 0.3               # [m] 深度滤波最小距离,过近丢弃
+    grid_map.depth_filter_margin: 1                  # 深度滤波边界余量(像素)
+    grid_map.k_depth_scaling_factor: 1000.0          # 深度图缩放系数(16bit mm → m)
+    grid_map.skip_pixel: 2                           # 深度图隔点采样步长(降负载)
+
+    # ---- 占据概率更新(类似 log-odds) ----
+    grid_map.p_hit: 0.85                             # 射线命中点的占据概率
+    grid_map.p_miss: 0.30                            # 射线穿过点的置空概率
+    grid_map.p_min: 0.12                             # 占据概率下限截断
+    grid_map.p_max: 0.98                             # 占据概率上限截断
+    grid_map.p_occ: 0.80                             # 判定为"占据"的概率阈值
+    grid_map.max_ray_length: 5.0                     # [m] 射线投射(raycast)最大长度
+    grid_map.vis_height: 0.3                         # [m] 可视化切片高度
+    grid_map.show_occ_time: false                    # 是否打印占据图更新时间
+
+    # ---- 轨迹管理 / B 样条 ----
+    manager.max_vel: 0.75                            # [m/s] 最大线速度
+    manager.max_acc: 0.5                             # [m/s^2] 最大加速度
+    manager.max_jerk: 4.0                            # [m/s^3] 最大加加速度
+    manager.control_points_distance: 0.2             # [m] B 样条控制点间距
+    manager.feasibility_tolerance: 0.5               # 动力学可行性容忍度
+    manager.planning_horizon: 3.5                    # [m] 局部规划前视距离(与 fsm 同步,launch 同时覆盖)
+
+    # ---- 轨迹优化权重 ----
+    optimization.lambda_smooth: 1.0                  # 平滑代价权重
+    optimization.lambda_collision: 1.0               # 避障代价权重
+    optimization.lambda_feasibility: 0.1              # 动力学可行性代价权重
+    optimization.lambda_fitness: 1.0                  # 贴合目标(拟合项)代价权重
+    optimization.dist0: 0.2                          # [m] ESDF 安全距离,小于此值才产生避障代价
+    optimization.max_vel: 0.75                       # [m/s] 优化中速度约束(与 manager 同步)
+    optimization.max_acc: 0.5                        # [m/s^2] 优化中加速度约束(与 manager 同步)
+    optimization.order: 3                            # B 样条阶数(3 次)
