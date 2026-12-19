@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Connect to an already running SLAM and p2p_move_base stack. -->
+  <node pkg="dddmr_explorer" exec="dddmr_explorer_node"
+        name="dddmr_explorer" output="screen" />
+</launch>

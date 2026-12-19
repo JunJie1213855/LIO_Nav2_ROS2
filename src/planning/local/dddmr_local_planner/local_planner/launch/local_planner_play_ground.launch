@@ -1,0 +1,20 @@
+<launch>
+
+  <node pkg="mcl_3dl" exec="pcl_publisher" output="screen" respawn="false">
+    <param from="$(find-pkg-share mcl_3dl)/config/pcl_publisher.yaml" />
+    <param name="map_dir" value="$(find-pkg-share dddmr_global_planner)/map/map.pcd" />
+    <param name="ground_dir" value="$(find-pkg-share dddmr_global_planner)/map/ground.pcd" />
+  </node>
+    
+  <!--name argument is not required, because it will overwrite all node name in the exec-->
+  <node pkg="dddmr_local_planner" exec="local_planner_play_ground_node" output="screen" respawn="false">
+    <param from="$(find-pkg-share dddmr_local_planner)/config/local_planner_play_ground.yaml" />
+  </node>
+
+  <let name="rviz_config" value="$(find-pkg-share dddmr_local_planner)/rviz/local_planner_play_ground.rviz"/>
+  <node name="rviz2" pkg="rviz2" exec="rviz2" args="-d $(var rviz_config)"/>
+
+  <!--- TF -->
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="map2baselink" args="0.0 0.0 0.0 0.0 0.0 0.0 /map /base_link" />
+
+</launch>

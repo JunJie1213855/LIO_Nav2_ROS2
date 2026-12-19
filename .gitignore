@@ -34,3 +34,11 @@ refer/
 !src/localization/lio/point_lio/PCD/
 src/localization/lio/point_lio/PCD/*
 !src/localization/lio/point_lio/PCD/readme.md
+
+# Isolated ROS 2 Humble DDDMR build products
+/build_dddmr/
+/install_dddmr/
+
+# Backups of the DDDMR four-package consolidation
+/.cache/dddmr_before_four_packages_*.tar.gz
+/.cache/dddmr_legacy_build_*/
