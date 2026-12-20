@@ -3,7 +3,7 @@
 # 容器里没有 gnome-terminal，用 tmux 的多个窗口代替多个终端窗口。
 # 用法（宿主机）：
 #   xhost +local:docker
-#   docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh
+#   docker exec -it lio_nav2 ./scripts/nav2_sim_docker.sh
 #   docker exec -it lio_nav2 tmux attach -t nav2_sim   # 查看各节点输出
 # tmux 快捷键：Ctrl-b n / p 切换窗口，Ctrl-b d 退出查看（节点继续运行）
 # 停止全部：docker exec lio_nav2 tmux kill-session -t nav2_sim
@@ -47,7 +47,7 @@ new_win "KISS+GICP" "ros2 launch relocalization global_kiss_matcher_relocalizati
 
 # ============== Nav2 导航（使用已有地图，非 slam 模式） ==============
 # RViz 可视化（独立窗口，与 Nav2 解耦，关掉 Nav2 也不影响看地图和点云）
-# new_win "RViz" "ros2 run rviz2 rviz2 -d /ws/src/bringup/nav2_planner_bringup/rviz/nav2.rviz"
+# new_win "RViz" "ros2 run rviz2 rviz2 -d ./src/bringup/nav2_planner_bringup/rviz/nav2.rviz"
 new_win "Nav2" "ros2 launch nav2_planner_bringup my_nav2_launch.py"
 
 echo "已在 tmux 会话 '$SESSION' 中启动全部节点。"

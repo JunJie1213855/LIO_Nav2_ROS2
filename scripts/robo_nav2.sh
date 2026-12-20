@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 容器内 RoboSense Airy 数据集导航 (tmux 版)
 # 用法:
-#   docker exec -it lio_nav2 /ws/scripts/robo_nav2_real_docker.sh [bag路径]
+#   docker exec -it lio_nav2 ./scripts/robo_nav2_real_docker.sh [bag路径]
 #   docker exec -it lio_nav2 tmux attach -t robo_nav2
 #   docker exec lio_nav2 tmux kill-session -t robo_nav2
 #

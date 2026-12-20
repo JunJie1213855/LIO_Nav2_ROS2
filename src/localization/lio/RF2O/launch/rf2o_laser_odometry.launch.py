@@ -15,6 +15,8 @@ def generate_launch_description():
         DeclareLaunchArgument('init_pose_from_topic', default_value=''),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('freq', default_value='20.0'),
+        # ================ RF2O 算法节点：C++ CLaserOdometry2DNode.cpp ================
+        # 订阅 laser_scan_topic；发布 odom_topic，可选广播 odom→base TF。
         Node(package='rf2o_laser_odometry', executable='rf2o_laser_odometry_node',
              name='rf2o_laser_odometry', output="screen", parameters=[{
                  'laser_scan_topic': ParameterValue(LaunchConfiguration('laser_scan_topic'), value_type=str),

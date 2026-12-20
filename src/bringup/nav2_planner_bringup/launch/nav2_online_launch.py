@@ -1,12 +1,9 @@
-"""Nav2 在线 SLAM 导航启动文件（配合 Cartographer 2D SLAM）
+"""Nav2 在线建图导航启动入口。
 
-不启动 map_server / AMCL —— 全局代价地图的 static_layer 直接订阅
-Cartographer occupancy_grid_node 发布的 /map 话题。
-
-依赖: /map (Cartographer), /scan, /odom, map→odom TF (Cartographer)
-
-用法:
-  ros2 launch nav2_planner_bringup nav2_online_launch.py
+支持 slam_toolbox 或 Cartographer 提供 /map 和 map→odom TF。
+依赖 /scan、/odom 与完整 map→odom→base_footprint→laser TF 链。
+此文件直接创建 Nav2 规划、控制、行为树和恢复行为服务器，
+并由生命周期管理器激活；不启动 SLAM、AMCL 或 map_server。
 """
 
 import os
@@ -36,6 +33,7 @@ def generate_launch_description():
         'behavior_server',
     ]
 
+    # ================ 全局路径规划：nav2_planner / planner_server ================
     planner_server = Node(
         package='nav2_planner',
         executable='planner_server',
@@ -44,6 +42,7 @@ def generate_launch_description():
         parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
+    # ================ 局部控制：nav2_controller / controller_server（输出 /cmd_vel）================
     def launch_controller(context):
         overrides = {'use_sim_time': use_sim_time}
         tolerance = LaunchConfiguration('goal_xy_tolerance').perform(context)
@@ -61,6 +60,7 @@ def generate_launch_description():
             parameters=[params_file, overrides],
         )]
 
+    # ================ 导航行为树：nav2_bt_navigator / bt_navigator ================
     bt_navigator = Node(
         package='nav2_bt_navigator',
         executable='bt_navigator',
@@ -69,6 +69,7 @@ def generate_launch_description():
         parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
+    # ================ 恢复行为：nav2_behaviors / behavior_server ================
     behavior_server = Node(
         package='nav2_behaviors',
         executable='behavior_server',
@@ -77,6 +78,7 @@ def generate_launch_description():
         parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
+    # ================ 生命周期管理：按顺序配置、激活上述 Nav2 节点 ================
     lifecycle_manager = Node(
         package='nav2_lifecycle_manager',
         executable='lifecycle_manager',

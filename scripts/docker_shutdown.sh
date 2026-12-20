@@ -82,12 +82,12 @@ for c in "${CONTAINERS[@]}"; do
         echo "── 阶段 2: 清理容器内 ROS 节点 (kill_all.sh -f robo_mapping_superlio robo_mapping_pointlio) ──"
         KILL_ARGS="-f"
         [ "$DRY_RUN" = true ] && KILL_ARGS="-f --dry-run"
-        if docker exec "$c" test -x /ws/scripts/kill_all.sh 2>/dev/null; then
+        if docker exec "$c" test -x ./scripts/kill_all.sh 2>/dev/null; then
             docker exec "$c" bash -c \
-                "source /opt/ros/humble/setup.bash 2>/dev/null; /ws/scripts/kill_all.sh $KILL_ARGS" \
+                "source /opt/ros/humble/setup.bash 2>/dev/null; ./scripts/kill_all.sh $KILL_ARGS" \
                 2>/dev/null | sed 's/^/  /' || true
         else
-            # 兜底：工作空间未挂载到 /ws 时直接杀常见进程
+            # 兜底：工作空间未挂载到 . 时直接杀常见进程
             if [ "$DRY_RUN" = true ]; then
                 echo "  [DRY-RUN] 将执行 killall -9 gzserver gzclient rviz2 ..."
             else

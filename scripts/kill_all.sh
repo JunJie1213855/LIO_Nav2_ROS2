@@ -109,7 +109,7 @@ echo ""
 echo "── 阶段 2: 终止 ROS 2 节点 ──"
 
 if [ "$FORCE" = false ] && command -v ros2 &> /dev/null; then
-    ROS_NODES=$(ros2 node list 2>/dev/null || true)
+    ROS_NODES=$(timeout 5 ros2 node list 2>/dev/null || true)
     if [ -n "$ROS_NODES" ]; then
         echo "  发现以下 ROS 2 节点:"
         echo "$ROS_NODES" | while IFS= read -r node; do
@@ -162,6 +162,7 @@ ALL_PROCESS_NAMES=(
     "livox_ros_driver2"
     # LIO
     "fastlio_mapping" "fast_lio_robosense" "point_lio"
+    "rf2o_laser_odometry_node" "srf_laser_odometry_node" "scan_tf_gate_node" "scan_tf_gate.py"
     # 接口 & 传感器
     "lio_interface_node" "sensor_scan_generation"
     "pointcloud_to_laserscan" "ign_sim_pointcloud_tool"
@@ -217,6 +218,9 @@ ALL_LAUNCH_PATTERNS=(
     "lio_interface_launch.py"
     "global_kiss_matcher_relocalization"
     "online_async_launch.py"
+    "rf2o_laser_odometry.launch.py" "srf_laser_odometry.launch.py"
+    "scan_tf_gate.launch.py" "nav2_online_launch.py"
+    "nav2_rf2o_sim_launch.py" "rf2o_nav2_rviz.launch.py"
     "my_nav2_launch.py"
     "scan_planner_lio_launch.py"
     "gld_robot_description"
@@ -270,11 +274,11 @@ if command -v tmux >/dev/null 2>&1 && tmux ls >/dev/null 2>&1; then
     if [ -n "$PROJECT_SESSIONS" ]; then
         echo "  项目相关 tmux 会话: $(echo "$PROJECT_SESSIONS" | tr '\n' ' ')"
         for sess in $PROJECT_SESSIONS; do
-            if tmux has-session -t "$sess" 2>/dev/null; then
+            if tmux has-session -t "=$sess" 2>/dev/null; then
                 if [ "$DRY_RUN" = true ]; then
                     echo "  [DRY-RUN] 将关闭 tmux 会话: $sess"
                 else
-                    tmux kill-session -t "$sess" 2>/dev/null \
+                    tmux kill-session -t "=$sess" 2>/dev/null \
                         && echo "  ✓ 关闭 tmux 会话: $sess" || true
                 fi
             fi
@@ -293,12 +297,13 @@ echo ""
 echo "──────────────────────────────────────────────────────────────"
 
 if [ "$DRY_RUN" = false ]; then
-    REMAINING=$(ros2 node list 2>/dev/null | wc -l || echo "0")
+    FINAL_NODES=$(timeout 5 ros2 node list --no-daemon --spin-time 1 2>/dev/null || true)
+    REMAINING=$(printf "%s\n" "$FINAL_NODES" | awk 'NF {n++} END {print n+0}')
     if [ "$REMAINING" -eq 0 ] 2>/dev/null; then
         echo "✓ 清理完成，无残留 ROS 2 节点"
     else
         echo "残留 $REMAINING 个 ROS 2 节点:"
-        ros2 node list 2>/dev/null || true
+        printf "%s\n" "$FINAL_NODES"
         echo ""
         echo "可运行 ./scripts/kill_all.sh -f 强制清理"
     fi

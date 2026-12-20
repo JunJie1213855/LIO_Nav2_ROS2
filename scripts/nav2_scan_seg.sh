@@ -3,7 +3,7 @@
 # 容器里没有 gnome-terminal，用 tmux 的多个窗口代替多个终端窗口。
 # 用法（宿主机）：
 #   xhost +local:docker                          # 允许容器访问 X11（每次开机执行一次）
-#   docker exec -it lio_nav2 /ws/scripts/nav2_scan_seg.sh [0|1|2]
+#   docker exec -it lio_nav2 ./scripts/nav2_scan_seg.sh [0|1|2]
 #   docker exec -it lio_nav2 tmux attach -t mapping_sim   # 查看各节点输出
 # 第一个参数选择 LIO 算法（缺省 0）:
 #   0 = fast-lio   1 = point-lio   2 = super-lio

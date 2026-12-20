@@ -4,7 +4,7 @@
 # 管线: Gazebo → /livox/lidar → pointcloud_to_laserscan → /scan → Cartographer 纯定位 → map→odom TF
 #                                     map_server (加载 .pgm) → /map → Nav2
 #
-# 用法: docker exec -it lio_nav2 /ws/scripts/nav2_sim_carto_simple_docker.sh
+# 用法: docker exec -it lio_nav2 ./scripts/nav2_sim_carto_simple_docker.sh
 # 查看: docker exec -it lio_nav2 tmux attach -t nav2_simple
 # 停止: docker exec lio_nav2 tmux kill-session -t nav2_simple
 
@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_ROOT="$(dirname -- "$SCRIPT_DIR")"
 
 SESSION=nav2_simple
-PBSTREAM="${1:-/ws/src/bringup/nav2_planner_bringup/map/map_simple.pbstream}"
+PBSTREAM="${1:-./src/bringup/nav2_planner_bringup/map/map_simple.pbstream}"
 
 tmux kill-session -t "$SESSION" 2>/dev/null
 killall -9 gzserver gzclient 2>/dev/null

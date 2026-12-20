@@ -39,11 +39,11 @@ W "SCAN"      "ros2 launch nav2_planner_bringup scan_planner_lio_launch.py \
     use_pcd_map:=true pcd_map_file:=$MAP_FILE"
 
 W "GUI"       "ros2 run gui_teleop gui_teleop_node"
-W "SP-RViz"   "ros2 run rviz2 rviz2 --ros-args -r __name:=rviz2_scan -p use_sim_time:=true -- -d /ws/src/bringup/nav2_planner_bringup/rviz/scan_planner.rviz"
+W "SP-RViz"   "ros2 run rviz2 rviz2 --ros-args -r __name:=rviz2_scan -p use_sim_time:=true -- -d ./src/bringup/nav2_planner_bringup/rviz/scan_planner.rviz"
 
 echo "========================================="
 echo " 步骤1: 用 GUI 遥控小车在环境里走一圈建图"
-echo " 步骤2: 保存 PCD: docker exec lio_nav2 bash -c 'source /ws/install/setup.bash && ros2 service call /map_save std_srvs/srv/Trigger'"
+echo " 步骤2: 保存 PCD: docker exec lio_nav2 bash -c 'source ./install/setup.bash && ros2 service call /map_save std_srvs/srv/Trigger'"
 echo " 步骤3: cp PCD到 $MAP_FILE"
 echo " 步骤4: 重新运行本脚本，SCAN-Planner 加载完整地图"
 echo "========================================="

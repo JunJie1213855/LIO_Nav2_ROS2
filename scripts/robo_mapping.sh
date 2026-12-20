@@ -2,12 +2,12 @@
 # 容器内 RoboSense Airy 数据集建图 (tmux 版)
 # 用法:
 #   挂载数据集: docker run ... -v /home/ros/dataset:/dataset ...
-#   启动建图:   docker exec -it lio_nav2 /ws/scripts/robo_mapping_real_docker.sh [bag路径]
+#   启动建图:   docker exec -it lio_nav2 ./scripts/robo_mapping_real_docker.sh [bag路径]
 #   查看输出:   docker exec -it lio_nav2 tmux attach -t robo_mapping
 #   停止:       docker exec lio_nav2 tmux kill-session -t robo_mapping
 #
 # 示例:
-#   docker exec -it lio_nav2 /ws/scripts/robo_mapping_real_docker.sh /dataset/robosense/mapping
+#   docker exec -it lio_nav2 ./scripts/robo_mapping_real_docker.sh /dataset/robosense/mapping
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_ROOT="$(dirname -- "$SCRIPT_DIR")"
@@ -70,5 +70,5 @@ echo "attach:  docker exec -it lio_nav2 tmux attach -t $SESSION"
 echo "停止:    docker exec lio_nav2 tmux kill-session -t $SESSION"
 echo ""
 echo "保存地图:"
-echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && /ws/scripts/save_map.sh'"
-echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && /ws/scripts/save_pcd.sh'"
+echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && ./scripts/save_map.sh'"
+echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && ./scripts/save_pcd.sh'"

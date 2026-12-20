@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(scan_tf_gate)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS scripts/scan_tf_gate.py DESTINATION lib/${PROJECT_NAME} RENAME scan_tf_gate_node)
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+ament_package()

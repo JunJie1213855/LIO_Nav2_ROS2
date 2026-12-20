@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 容器内 RoboSense Airy 数据集建图 — Super-LIO 版 (tmux)
 # 用法:
-#   docker exec -it lio_nav2 /ws/scripts/robo_mapping_superlio_docker.sh [bag路径]
+#   docker exec -it lio_nav2 ./scripts/robo_mapping_superlio_docker.sh [bag路径]
 #   docker exec -it lio_nav2 tmux attach -t robo_mapping_superlio
 #   docker exec lio_nav2 tmux kill-session -t robo_mapping_superlio
 
@@ -70,5 +70,5 @@ echo "  2. lio_interface 用 lio_type:=superlio 自动匹配话题"
 echo "  3. Super-LIO 自带 RViz (super_lio/rviz/lio.rviz)"
 echo ""
 echo "保存地图:"
-echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && /ws/scripts/save_map.sh'"
-echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && /ws/scripts/save_pcd.sh'"
+echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && ./scripts/save_map.sh'"
+echo "  docker exec lio_nav2 bash -c 'source install/setup.bash && ./scripts/save_pcd.sh'"

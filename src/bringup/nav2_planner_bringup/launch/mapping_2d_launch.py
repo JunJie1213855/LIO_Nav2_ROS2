@@ -47,8 +47,9 @@ def launch_setup(context):
                 'use_sim_time': 'true',
                 'slam_params_file': os.path.join(bringup, 'config', 'slam_toolbox_2d_params.yaml'),
             }.items()),
-        Node(package='nav2_planner_bringup', executable='scan_tf_gate.py',
-             parameters=[{'use_sim_time': True}], output='screen'),
+        IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(
+            get_package_share_directory('scan_tf_gate'), 'launch', 'scan_tf_gate.launch.py')),
+            launch_arguments={'use_sim_time': 'true'}.items()),
         Node(package='gui_teleop', executable='gui_teleop_node',
              parameters=[{'use_sim_time': True}],
              condition=IfCondition(LaunchConfiguration('teleop')), output='screen'),

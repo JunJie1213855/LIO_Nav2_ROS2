@@ -20,10 +20,12 @@
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>get_urdf</exec_depend>
   <exec_depend>rf2o_laser_odometry</exec_depend>
+  <exec_depend>scan_tf_gate</exec_depend>
   <exec_depend>srf_laser_odometry</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>gui_teleop</exec_depend>
   <exec_depend>rviz2</exec_depend>
+  <exec_depend>nav2_rviz_plugins</exec_depend>
   <exec_depend>hgvd_exploration</exec_depend>
   <exec_depend>nav2_planner</exec_depend>
   <exec_depend>nav2_controller</exec_depend>

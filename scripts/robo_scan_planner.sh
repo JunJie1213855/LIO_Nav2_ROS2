@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 容器内 RoboSense Airy 数据集 — SCAN-Planner + LIO 建图定位导航一体化 (tmux)
 # 用法:
-#   docker exec -it lio_nav2 /ws/scripts/robo_scan_planner_docker.sh
+#   docker exec -it lio_nav2 ./scripts/robo_scan_planner_docker.sh
 #   docker exec -it lio_nav2 tmux attach -t robo_scan_planner
 #   docker exec lio_nav2 tmux kill-session -t robo_scan_planner
 #

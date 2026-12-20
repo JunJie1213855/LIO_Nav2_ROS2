@@ -19,7 +19,6 @@ install(DIRECTORY pcd
 )
 
 install(PROGRAMS
-  scripts/scan_tf_gate.py
   scripts/send_goal.py
   scripts/cloud_z_filter.py
   scripts/cloud_frame_transform.py

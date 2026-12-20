@@ -3,7 +3,7 @@
 # 容器里没有 gnome-terminal，用 tmux 的多个窗口代替多个终端窗口。
 # 用法（宿主机）：
 #   xhost +local:docker                          # 允许容器访问 X11（每次开机执行一次）
-#   docker exec -it lio_nav2 /ws/scripts/mapping_sim.sh [0|1|2]
+#   docker exec -it lio_nav2 ./scripts/mapping_sim.sh [0|1|2]
 #   docker exec -it lio_nav2 tmux attach -t mapping_sim   # 查看各节点输出
 # 第一个参数选择 LIO 算法（缺省 0）:
 #   0 = fast-lio   1 = point-lio   2 = super-lio
@@ -40,7 +40,7 @@ new_win "Gazebo" "ros2 launch get_urdf get_urdf_launch.py"
 #   2 = super-lio
 LIO_SEL="${1:-0}"
 case "$LIO_SEL" in
-  0) 
+  0)
     LIO_WIN="FAST-LIO"
     LIO_CMD="ros2 launch fast_lio_robosense mapping.launch.py"
     LIO_IFACE="ros2 launch lio_interface lio_interface_launch.py"                     # 默认 fastlio
@@ -74,7 +74,7 @@ new_win "sensor_scan" "ros2 launch sensor_scan_generation sensor_scan_generation
 new_win "pc2laser" "ros2 launch nav2_planner_bringup pointcloud_to_laserscan_launch.py"
 
 # ============== RViz 可视化 slam_toolbox 建图过程 ==============
-new_win "RViz" "ros2 run rviz2 rviz2 -d /ws/src/bringup/nav2_planner_bringup/rviz/nav2.rviz"
+new_win "RViz" "ros2 run rviz2 rviz2 -d ./src/bringup/nav2_planner_bringup/rviz/nav2.rviz"
 
 # ============== slam_toolbox 建图 ==============
 new_win "slam_toolbox" "ros2 launch slam_toolbox online_async_launch.py \

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>scan_tf_gate</name><version>0.1.0</version>
+  <description>Release LaserScan messages when acquisition-time odometry TF is available.</description>
+  <maintainer email="ros@example.com">ros</maintainer><license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_ros_py</exec_depend><exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# ============================================================
+# 2D 单线雷达在线建图导航：Gazebo + RF2O + slam_toolbox + Nav2
+# 本脚本只编排 tmux 窗口，各节点由其所属功能包的 launch 启动。
+# 数据流：
+#   Gazebo /scan_raw -> RF2O -> /odom + odom -> base_footprint TF
+#   /scan_raw -> ScanTF（等待扫描时刻的 TF）-> /scan -> slam_toolbox
+#   slam_toolbox -> /map + map -> odom TF -> Nav2 -> /cmd_vel -> Gazebo
+# 启动：bash scripts/nav2_rf2o_sim.sh
+# 日志：tmux attach -t rf2o_nav2（Ctrl-b n/p 切换，Ctrl-b d 脱离）
+# 停止：bash scripts/kill_all.sh
+# 参数：world_path:=绝对路径 gazebo_gui:=true/false rviz:=true/false
+# ============================================================
+set -e
+
+# ================ 工作空间与运行参数 ================
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+WS="$(dirname -- "$SCRIPT_DIR")"
+SESSION=rf2o_nav2
+if [[ "${1:-}" == "--stop" ]]; then
+  exec bash "$SCRIPT_DIR/kill_all.sh"
+fi
+source /opt/ros/humble/setup.bash
+source "$WS/install/setup.bash"
+export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
+WORLD="$(ros2 pkg prefix --share get_urdf)/worlds/map_scene_4.world"
+BRINGUP="$(ros2 pkg prefix --share nav2_planner_bringup)"
+RVIZ=true
+GUI=true
+TOLERANCE=0.15
+DRY_RUN=false
+for arg in "$@"; do
+  case "$arg" in
+    world_path:=*) WORLD="${arg#world_path:=}" ;;
+    rviz:=*) RVIZ="${arg#rviz:=}" ;;
+    gazebo_gui:=*) GUI="${arg#gazebo_gui:=}" ;;
+    goal_xy_tolerance:=*) TOLERANCE="${arg#goal_xy_tolerance:=}" ;;
+    --dry-run) DRY_RUN=true ;;
+    *) echo "Unknown argument: $arg"; exit 2 ;;
+  esac
+done
+[[ -f "$WORLD" ]] || { echo "World does not exist: $WORLD"; exit 2; }
+[[ "$RVIZ" =~ ^(true|false)$ && "$GUI" =~ ^(true|false)$ ]] || { echo "rviz/gazebo_gui must be true or false"; exit 2; }
+command -v tmux >/dev/null
+if [[ "$DRY_RUN" == false ]] && tmux has-session -t "=$SESSION" 2>/dev/null; then
+  echo "Session $SESSION is already running. Stop with: bash scripts/kill_all.sh"
+  exit 1
+fi
+# ================ tmux 窗口编排工具（不在此实现算法）================
+FIRST=true
+new_win() {
+  local label="$1" command runner
+  shift
+  printf -v command '%q ' "$@"
+  if [[ "$DRY_RUN" == true ]]; then
+    printf '[%s] %s\n' "$label" "$command"
+    return
+  fi
+  printf -v runner 'cd %q && source /opt/ros/humble/setup.bash && source %q && %s; exec bash'     "$WS" "$WS/install/setup.bash" "$command"
+  # 显式传入 DDS 和仿真环境，避免已有 tmux 服务保留旧环境。
+  local env_args=(env "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION" "ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}")
+  [[ -z "${GAZEBO_MASTER_URI:-}" ]] || env_args+=("GAZEBO_MASTER_URI=$GAZEBO_MASTER_URI")
+  [[ -z "${CYCLONEDDS_URI:-}" ]] || env_args+=("CYCLONEDDS_URI=$CYCLONEDDS_URI")
+  if [[ "$FIRST" == true ]]; then
+    tmux new-session -d -s "$SESSION" -n "$label" "${env_args[@]}" bash -lc "$runner"
+    FIRST=false
+  else
+    tmux new-window -t "$SESSION:" -n "$label" "${env_args[@]}" bash -lc "$runner"
+  fi
+}
+# 以下窗口并发运行；启动顺序不代表下游节点已经就绪。
+
+# ================ Gazebo 仿真与单线雷达（发布 /scan_raw、/clock）================
+new_win "Gazebo" ros2 launch get_urdf get_urdf_launch.py \
+  robot:=diff_robot_2d_laser_odom "world_path:=$WORLD" "gui:=$GUI" rviz:=false
+
+# ================ RF2O 激光里程计（/scan_raw -> /odom + odom→base_footprint TF）================
+# 算法包 rf2o_laser_odometry；该 launch 创建 rf2o_laser_odometry_node。
+# 算法节点入口：src/localization/lio/RF2O/src/CLaserOdometry2DNode.cpp。
+# publish_tf:=true：本节点独占 odom→base_footprint 动态 TF 发布权。
+new_win "RF2O" ros2 launch rf2o_laser_odometry rf2o_laser_odometry.launch.py \
+  laser_scan_topic:=/scan_raw odom_topic:=/odom base_frame_id:=base_footprint \
+  odom_frame_id:=odom publish_tf:=true use_sim_time:=true
+
+# ================ 扫描中间层 ScanTF（原时间戳 /scan_raw -> /scan）================
+new_win "ScanTF" ros2 launch scan_tf_gate scan_tf_gate.launch.py use_sim_time:=true
+
+# ============== RViz 可视化 slam_toolbox 建图过程 ==============
+new_win "rviz-slam" "ros2 run rviz2 rviz2 -d ./src/bringup/nav2_planner_bringup/rviz/nav2.rviz"
+
+# ================ slam_toolbox 2D SLAM（在线建图 + map→odom TF）================
+new_win "SLAM" ros2 launch slam_toolbox online_async_launch.py \
+  use_sim_time:=true "slam_params_file:=$BRINGUP/config/slam_toolbox_2d_params.yaml"
+
+# ================ Nav2 在线导航（地图 / 扫描 / 里程计 -> /cmd_vel）================
+new_win "Nav2" ros2 launch nav2_planner_bringup nav2_online_launch.py \
+  use_sim_time:=true "params_file:=$BRINGUP/config/nav2_2d_exploration_params.yaml" \
+  "goal_xy_tolerance:=$TOLERANCE"
+
+# ================ RViz 可视化与目标交互（地图、激光、路径、Nav2 Goal）================
+# rf2o_nav2_rviz.launch.py 仅创建 rviz2，加载 nav2_rf2o.rviz，不运行 SLAM 算法。
+if [[ "$RVIZ" == true ]]; then
+  new_win "RViz" ros2 launch nav2_planner_bringup rf2o_nav2_rviz.launch.py use_sim_time:=true
+fi
+
+# ================ 启动完成：查看日志与统一停止命令 ================
+if [[ "$DRY_RUN" == false ]]; then
+  echo "Started $SESSION: Gazebo | RF2O | ScanTF | SLAM | Nav2 | RViz"
+  echo "View logs: tmux attach -t $SESSION"
+  echo "Stop: bash scripts/kill_all.sh"
+fi

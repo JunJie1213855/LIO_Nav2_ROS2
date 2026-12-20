@@ -2,11 +2,11 @@
 # Gazebo + LIO + SCAN-Planner 联合仿真（tmux 多窗口，结构参照 mapping_sim.sh）
 # 用法: bash scripts/nav2_scan_sim.sh [0|1|2] [--dry-run]
 #   0 = fast-lio（默认），1 = point-lio，2 = super-lio
-# 查看: tmux attach -t scan_gz；停止: tmux kill-session -t scan_gz
+# 查看: tmux attach -t .；停止: tmux kill-session -t .
 set -eo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_ROOT="$(dirname -- "$SCRIPT_DIR")"
-SESSION=scan_gz
+SESSION=.
 LIO_SEL="${1:-0}"
 DRY_RUN=false
 
