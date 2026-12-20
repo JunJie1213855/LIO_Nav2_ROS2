@@ -169,7 +169,7 @@
     </visual>
 
     <!-- 碰撞设置 -->
-    <collision>   
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <cylinder length="0.04" radius="0.035"/>
@@ -177,7 +177,7 @@
     </collision>
 
     <!-- 惯性设置 -->
-    <inertial>   
+    <inertial>
       <mass value="0.2"/>   <!-- 质量 -->
       <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
     </inertial>
@@ -201,13 +201,13 @@
       <ray>
           <scan>
             <horizontal>
-              <samples>360</samples>
+              <samples>180</samples>
               <resolution>1</resolution>
               <min_angle>-3.14159</min_angle>
               <max_angle>3.14159</max_angle>
             </horizontal>
             <vertical>
-              <samples>50</samples>
+              <samples>32</samples>
               <resolution>1</resolution>
               <min_angle>-0.126</min_angle>
               <max_angle>0.963</max_angle>

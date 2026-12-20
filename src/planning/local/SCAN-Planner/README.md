@@ -22,74 +22,66 @@ SCAN-Planner 是一款面向四足机器人导航的空间碰撞感知局部规�
 sudo apt update
 rosdep update
 rosdep install --from-paths src --ignore-src -r -y
-sudo apt install libarmadillo-dev libglew-dev libglfw3-dev libgl1-mesa-dev libglu1-mesa-dev
 
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 ```
 
-默认构建 CPU 端本地感知后端，如需构建 OpenGL 后端可执行：
+## 目录结构与启动
 
-```bash
-colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release -DUSE_GPU=ON
+本目录仅保留规划算法、轨迹控制器与外部 LIO 接入，不再提供内置仿真器。
+机器人模型、物理仿真、传感器数据和定位由工作区其他模块或实际机器人提供。
+
+```text
+src/
+├── plan_manage/
+├── plan_env/
+├── path_searching/
+├── bspline_opt/
+├── traj_utils/
+└── scan_planner_msgs/
 ```
-仓库不再链接自带的 x86_64 架构 GLFW 动态库，GPU 构建依赖系统安装的 GLFW、GLEW 和 OpenGL 相关包。
 
-## 快速启动
-
-启动自定义确定性仿真器与规划器：
+对接本工作区 FAST-LIO 管线：
 
 ```bash
 source install/setup.bash
-ros2 launch scan_planner run.launch.py \
-  is_real_world:=false navi_mode:=1 sensor_type:=lidar \
-  controller_mode:=closed_loop use_gpu:=false
+ros2 launch scan_planner scan_planner_lio_launch.py use_sim_time:=true
 ```
 
+该入口接收外部里程计和点云，并启动规划器与闭环控制器。小车专用入口为
+`scan_planner_car_lio_launch.py`。完整工作区运行说明见
+[scan_run.md](../../../../docs/scan_run.md)。
+
+使用 `/LIO/odom_vehicle`、`/LIO/odom_imu`、`/LIO/clouds_lidar` 等外部接口时：
 
 ```bash
-source install/setup.bash
-ros2 launch scan_planner run.launch.py \
-  is_real_world:=false navi_mode:=1 sensor_type:=lidar \
-  controller_mode:=closed_loop use_gpu:=false \
-  use_pcd_map:=true pcd_map_file:=/home/xiaoqi_wen/Desktop/scan/SCAN-Planner/map.pcd
+ros2 launch scan_planner run.launch.py navi_mode:=1 sensor_type:=lidar controller_mode:=closed_loop
 ```
 
-
-
-在另一个终端启动 RViz2：
+需要可视化时另行启动：
 
 ```bash
-source install/setup.bash
 ros2 launch scan_planner rviz.launch.py
 ```
-
-RViz2 配置已适配 ROS 2 Humble：Go2 的 RobotModel 使用现有的 `meshes/base.dae`，Sliding Map Bounds 订阅 `/grid_map/sliding_map_bbox`，Goal 订阅 `/goal_point`。
-
-
 
 导航模式说明：
 - `navi_mode:=1`：使用 RViz2 的 2D 目标点工具选择导航目标
 - `navi_mode:=2`：按照 ROS 2 参数文件中预设的 `fsm.waypoints` 路径点序列导航
 - `navi_mode:=3`：订阅 `initial_path` 话题获取全局路径，并在局部范围内进行避障
 
-控制器模式分为 `open_loop`（开环）和 `closed_loop`（闭环）两种。本次移植保留的核心启动参数包括：`is_real_world`、`navi_mode`、`sensor_type`、`controller_mode`、`use_gpu`、`use_pcd_map` 和 `pcd_map_file`。
-
-当 `use_pcd_map:=true` 时，必须提供已有的 PCD 点云地图文件：
-
-```bash
-ros2 launch scan_planner run.launch.py \
-  use_pcd_map:=true pcd_map_file:=/absolute/path/to/map.pcd
-```
+控制器模式分为 `open_loop`（开环轨迹输出）和 `closed_loop`（闭环速度控制）。
+`run.launch.py` 保留参数 `navi_mode`、`sensor_type`、`controller_mode`、
+`keypoints_file` 和 `use_sim_time`；已移除内置仿真的地图、GPU、初始位姿及
+`is_real_world` 参数。`navi_mode:=2` 时必须提供 `keypoints_file`。
 
 实际硬件部署时，激光惯导里程计（LIO）、相机和宇树（Unitree）驱动均为外部依赖，默认启动会将规划器输入映射到 `/LIO/odom_vehicle`、`/LIO/odom_imu`、`/LIO/clouds_lidar` 话题以及 RealSense 对齐深度图话题，可根据实际安装的驱动栈修改话题重映射配置。
 
 ## 配置与接口
 
-规划器、控制器和仿真器的参数分别位于：
-- `src/planner/plan_manage/config/planner.yaml`
-- `src/planner/plan_manage/config/controllers.yaml`
-- `src/planner/plan_manage/config/simulator.yaml`
+规划器和控制器参数分别位于：
+- `src/plan_manage/config/planner.yaml`
+- `src/plan_manage/config/controllers.yaml`
 
 ROS 2 参数名称使用点号分隔，例如 `grid_map.resolution`。预设路径点是由 xyz 三元组组成的浮点数组：
 
@@ -107,22 +99,6 @@ scan_planner_node:
 ```bash
 ros2 run scan_planner keypoint_recorder.py --output keypoints.yaml
 ```
-
-## Gazebo Fortress / Go2 仿真
-
-Go2 四足机器人物理模型基于 Gazebo Fortress、`ros_gz_sim` 和 `gz_ros2_control` 构建，对外提供 12 关节的 `joint_trajectory_controller`、`/joint_states` 话题、IMU 数据、四个足端接触力话题以及 `/clock` 时钟话题：
-
-```bash
-ros2 launch go2_description go2_sim.launch.py
-```
-
-如需在不启动物理仿真时查看模型，可运行：
-
-```bash
-ros2 launch go2_description go2_rviz.launch.py
-```
-旧版 Gazebo Classic 的轨迹/力可视化插件、外力插件以及宇树 ROS 1 专用插件已不在本 ROS 2 仿真版本中提供。
-
 
 ## 致谢
 

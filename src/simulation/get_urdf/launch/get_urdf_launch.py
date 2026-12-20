@@ -37,10 +37,11 @@ def launch_setup(context):
     rviz_config_path = os.path.join(pkg_share_path, 'rviz', 'nav2.rviz')
     world_path = os.path.abspath(LaunchConfiguration('world_path').perform(context))
     # map_scene_1 uses a scaled terrain mesh: surface at (0, 0) is about
-    # z=1.225 m. Spawn above the nearby slope instead of inside the mesh.
+    # z=1.225 m, reaching about 1.34 m under the simple_car wheels.
+    # Keep a small clearance above the slope to reduce the initial drop.
     spawn_z = LaunchConfiguration('spawn_z').perform(context)
     if spawn_z.lower() == 'auto':
-        spawn_z = '1.6' if os.path.basename(world_path) == 'map_scene_1.world' else '0.05'
+        spawn_z = '1.35' if os.path.basename(world_path) == 'map_scene_1.world' else '0.05'
     spawn_values = {
         '-x': LaunchConfiguration('spawn_x').perform(context),
         '-y': LaunchConfiguration('spawn_y').perform(context),
@@ -119,7 +120,7 @@ def launch_setup(context):
 
 def generate_launch_description():
     pkg_share_path = get_package_share_directory('get_urdf')
-    default_world_path = os.path.join(pkg_share_path, 'worlds', 'map_scene_1.world')
+    default_world_path = os.path.join(pkg_share_path, 'worlds', 'map_scene_4.world')
 
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -135,7 +136,7 @@ def generate_launch_description():
         DeclareLaunchArgument('spawn_x', default_value='0.0', description='出生点 X (m)'),
         DeclareLaunchArgument('spawn_y', default_value='0.0', description='出生点 Y (m)'),
         DeclareLaunchArgument('spawn_z', default_value='auto',
-                              description='出生点 Z (m)；auto: map1 为 1.6，其余为 0.05'),
+                              description='出生点 Z (m)；auto: map1 为 1.35，其余为 0.05'),
         DeclareLaunchArgument('spawn_yaw', default_value='0.0', description='出生朝向 (rad)'),
 
         DeclareLaunchArgument('gui', default_value='true', description='Show Gazebo GUI'),

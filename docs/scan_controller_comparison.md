@@ -247,7 +247,7 @@ LIO launch 在 Car 模式下自动启用 `fsm.use_controller_progress=true`。
 
 ## 7. 默认参数对照与使用边界
 
-参数来源：[controllers.yaml](../src/planning/local/SCAN-Planner/src/planner/plan_manage/config/controllers.yaml)。
+参数来源：[controllers.yaml](../src/planning/local/SCAN-Planner/src/plan_manage/config/controllers.yaml)。
 
 | 参数/行为 | Legacy | Car |
 | --- | --- | --- |
@@ -300,11 +300,11 @@ ros2 launch scan_planner scan_planner_lio_launch.py \
 
 代码索引：
 
-- [Legacy 节点](../src/planning/local/SCAN-Planner/src/planner/plan_manage/src/closed_loop_controller.cpp)：时间参考、二维位置反馈与朝向反馈。
-- [Car 节点](../src/planning/local/SCAN-Planner/src/planner/plan_manage/src/closed_loop_controller_car.cpp)：轨迹接收、里程计检查、速度与进度发布。
-- [CarPathTracker](../src/planning/local/SCAN-Planner/src/planner/plan_manage/include/plan_manage/car_path_tracker.h)：投影、前视、曲率、限速和到达判定。
-- [LIO launch](../src/planning/local/SCAN-Planner/src/planner/plan_manage/launch/scan_planner_lio_launch.py)：控制器选择与进度反馈开关。
-- [规划 FSM](../src/planning/local/SCAN-Planner/src/planner/plan_manage/src/scan_replan_fsm.cpp)：执行进度接收与规划状态处理。
+- [Legacy 节点](../src/planning/local/SCAN-Planner/src/plan_manage/src/closed_loop_controller.cpp)：时间参考、二维位置反馈与朝向反馈。
+- [Car 节点](../src/planning/local/SCAN-Planner/src/plan_manage/src/closed_loop_controller_car.cpp)：轨迹接收、里程计检查、速度与进度发布。
+- [CarPathTracker](../src/planning/local/SCAN-Planner/src/plan_manage/include/plan_manage/car_path_tracker.h)：投影、前视、曲率、限速和到达判定。
+- [LIO launch](../src/planning/local/SCAN-Planner/src/plan_manage/launch/scan_planner_lio_launch.py)：控制器选择与进度反馈开关。
+- [规划 FSM](../src/planning/local/SCAN-Planner/src/plan_manage/src/scan_replan_fsm.cpp)：执行进度接收与规划状态处理。
 
 ## 9. 图片复用与生成
 
