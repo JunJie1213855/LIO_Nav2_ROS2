@@ -1,4 +1,4 @@
-"""组合入口：只包含各功能包 launch；分窗口方式见 scripts/nav2_rf2o_sim.sh。"""
+"""组合入口：只包含各功能包 launch；分窗口方式见 scripts/mapping_rf2o_sim.sh。"""
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -11,6 +11,7 @@ from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 def generate_launch_description():
     bringup = get_package_share_directory('nav2_planner_bringup')
     sim = get_package_share_directory('get_urdf')
+    hgvd = get_package_share_directory('hgvd_exploration')
 
     def include(filename, arguments, package='nav2_planner_bringup', condition=None):
         return GroupAction([IncludeLaunchDescription(
@@ -28,6 +29,10 @@ def generate_launch_description():
             'RMW_IMPLEMENTATION', default_value='rmw_cyclonedds_cpp')),
         DeclareLaunchArgument('world_path', default_value=os.path.join(
             sim, 'worlds', 'rf2o_2d.world')),
+        DeclareLaunchArgument('hgvd', default_value='true'),
+        DeclareLaunchArgument('navigation_enabled', default_value='true'),
+        DeclareLaunchArgument('return_to_start', default_value='false'),
+        DeclareLaunchArgument('hgvd_params_file', default_value=os.path.join(hgvd, 'config', 'hgvd_lio_sim.yaml')),
         DeclareLaunchArgument('gazebo_gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('goal_xy_tolerance', default_value='0.15'),
@@ -57,6 +62,15 @@ def generate_launch_description():
             'goal_xy_tolerance': LaunchConfiguration('goal_xy_tolerance'),
         }),
         # ================ RViz 交互界面（rviz2，Nav2 Goal）================
-        include('rf2o_nav2_rviz.launch.py', {'use_sim_time': 'true'},
+        # ================ HGVD 探索目标生成（建图阶段）================
+        include('explore.launch.py', {
+            'params_file': LaunchConfiguration('hgvd_params_file'),
+            'use_sim_time': 'true', 'robot_base_frame': 'base_footprint',
+            'navigation_enabled': LaunchConfiguration('navigation_enabled'),
+            'return_to_start': LaunchConfiguration('return_to_start'),
+            'visualize': 'true', 'rviz': 'false',
+        }, package='hgvd_exploration', condition=IfCondition(LaunchConfiguration('hgvd'))),
+        include('rf2o_nav2_rviz.launch.py', {'use_sim_time': 'true',
+                'rviz_config': os.path.join(bringup, 'rviz', 'rf2o_hgvd.rviz')},
                 condition=IfCondition(LaunchConfiguration('rviz'))),
     ])

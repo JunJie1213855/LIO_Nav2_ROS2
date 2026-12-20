@@ -171,7 +171,7 @@ ALL_PROCESS_NAMES=(
     # SLAM
     "async_slam_toolbox_node" "slam_toolbox"
     # Nav2
-    "map_server" "planner_server" "controller_server"
+    "map_server" "amcl" "planner_server" "controller_server"
     "bt_navigator" "behavior_server" "waypoint_follower"
     "velocity_smoother" "nav2_smoother_server" "lifecycle_manager"
     # 描述 & 状态
@@ -181,6 +181,8 @@ ALL_PROCESS_NAMES=(
     "gui_teleop_node" "teleop_twist_keyboard" "rviz2"
     # SCAN-Planner 与两种闭环控制器
     "scan_planner_node" "closed_loop_controller" "closed_loop_controller_car"
+    # HGVD 自主探索
+    "hgvd_explorer"
     # 自定义脚本
     "ground_ceiling_filter.py" "airy_unflip.py" "ground_filter.py"
 )
@@ -220,6 +222,7 @@ ALL_LAUNCH_PATTERNS=(
     "online_async_launch.py"
     "rf2o_laser_odometry.launch.py" "srf_laser_odometry.launch.py"
     "scan_tf_gate.launch.py" "nav2_online_launch.py"
+    "mapping_rf2o_sim.launch.py" "nav_rf2o_sim.launch.py" "localization_launch.py"
     "nav2_rf2o_sim_launch.py" "rf2o_nav2_rviz.launch.py"
     "my_nav2_launch.py"
     "scan_planner_lio_launch.py"

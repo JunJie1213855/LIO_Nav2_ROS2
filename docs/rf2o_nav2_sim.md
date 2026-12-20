@@ -1,82 +1,60 @@
-# RF2O 单线雷达在线建图导航
+# RF2O 建图与已有地图导航
 
-在工作空间根目录运行：
-
-```bash
-bash scripts/nav2_rf2o_sim.sh
-```
-
-等 RViz 显示地图、Nav2 完成激活后，用 Nav2 Goal 在已知空闲区域拖动指定目标和朝向。
-系统从空地图开始，移动时持续建图，无需预先保存地图。
-脚本将各组件放入 tmux 会话 rf2o_nav2。查看日志：
-```bash
-tmux attach -t rf2o_nav2
-```
-Ctrl-b n/p 切换窗口，Ctrl-b d 脱离会话。
-使用项目统一停止脚本（会关闭项目中其他仿真／导航节点）：
-```bash
-bash scripts/kill_all.sh
-```
-预览各窗口启动命令：bash scripts/nav2_rf2o_sim.sh --dry-run。
-
-也可使用组合 launch 在一个终端启动（此方式用 Ctrl+C 停止）：
+## 建图阶段（HGVD 自动探索）
 
 ```bash
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-ros2 launch nav2_planner_bringup nav2_rf2o_sim_launch.py
+cd /home/ros/rosws/LIO_Nav2_ROS2
+bash scripts/mapping_rf2o_sim.sh
+# 只建图、手动发送目标：追加 hgvd:=false
+# 更换平地场景：追加 world_path:=/absolute/file.world
 ```
 
-默认使用平地 rf2o_2d.world（test_world 的 1 ms 物理步长版本）、diff_robot_2d_laser_odom，
-最大线速度 0.15 m/s、最大角速度 0.4 rad/s。
-world_path 可指定其他平地 world 的绝对路径；
-gazebo_gui:=false rviz:=false 可用于无界面运行。
-坡地会导致二维扫描扫地，不属于这条二维链的验证范围。
+单个脚本直接创建 Gazebo、RF2O、ScanTF、SLAM、Nav2、HGVD 和 RViz 窗口。
+slam_toolbox 发布 /map 和 map→odom；HGVD 向 Nav2 派发探索目标。
+此时 Nav2 是探索建图的移动执行器，地图持续更新。
 
-数据与 TF：
-
-- Gazebo /scan_raw -> RF2O，RF2O 发布 /odom 和 odom -> base_footprint。
-- scan_tf_gate 等待原始扫描时刻的 TF 就绪，原样发布 /scan。
-- slam_toolbox 订阅 /scan、查询 TF，发布 /map 和 map -> odom。
-- Nav2 订阅在线地图、扫描及里程计，输出 /cmd_vel 驱动 Gazebo。
-- robot_state_publisher 维护 base_footprint -> base_link -> laser。
-- 全部使用仿真时间；Gazebo 自身里程计位于 /odom_sim。
-- 此入口不启动 HGVD、自主探索、AMCL 或独立 map_server。
-- 采用 nav2_2d_exploration_params.yaml 的保守底盘参数；
-  goal_xy_tolerance 同时覆盖 DWB 与最终目标检查器，默认 0.15 m。
-
-保存地图，在已 source 工作空间的新终端中运行：
+地图保存（在 source 后的新终端）：
 
 ```bash
 mkdir -p /home/ros/maps
-ros2 run nav2_map_server map_saver_cli -f /home/ros/maps/rf2o_2d --ros-args -p use_sim_time:=true
-ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph "{filename: '/home/ros/maps/rf2o_2d'}"
+ros2 run nav2_map_server map_saver_cli -f /home/ros/maps/rf2o_map --ros-args -p use_sim_time:=true
+bash scripts/kill_all.sh
 ```
 
-## 联调验证
+## 已有地图导航阶段
 
-使用本入口的无界面模式，验证 RF2O 里程计、有效 /map、/scan 和四个 Nav2
-服务器 active 后，发送前方 0.8 m 的 NavigateToPose 目标：
-返回 SUCCEEDED；物理底盘位移约 0.716 m，处于 0.15 m 目标容差内。
-观测到 14 次地图更新、75 帧扫描，全部存在同时间戳的 RF2O 里程计；
-控制器输出 95 条非零速度命令。测试实例结束后已关闭。
+```bash
+bash scripts/nav_rf2o_sim.sh map:=/home/ros/maps/rf2o_map.yaml
+```
 
-## 功能归属
+必须使用与地图对应的 world。此脚本启动 Gazebo、RF2O、ScanTF、
+nav2_bringup/localization_launch.py（map_server、AMCL、定位生命周期管理器）和 Nav2。
+RViz 先用 2D Pose Estimate 给出机器人在已保存地图中的大致位置，再用 Nav2 Goal。
+不启动 slam_toolbox 或 HGVD，静态地图由 map_server 加载，
+AMCL 根据激光和地图定位，独占发布 map→odom。
+RF2O 在两种模式下都独占发布 odom→base_footprint。
 
-| 功能 | 所属包与 launch |
-| --- | --- |
-| Gazebo 与机器人生成 | get_urdf / get_urdf_launch.py |
-| 二维激光里程计 | rf2o_laser_odometry / rf2o_laser_odometry.launch.py |
-| 扫描时间戳与 TF 等待 | scan_tf_gate / scan_tf_gate.launch.py |
-| 在线建图 | slam_toolbox / online_async_launch.py |
-| Nav2 | nav2_planner_bringup / nav2_online_launch.py |
-| RViz | nav2_planner_bringup / rf2o_nav2_rviz.launch.py |
+独立 launch：mapping_rf2o_sim.launch.py、nav_rf2o_sim.launch.py。
+地图参数 map:= 对导航是必填参数。
+脚本 --dry-run 可预览各功能窗口，--stop 转交统一清理脚本。
 
-scripts/nav2_rf2o_sim.sh 只负责窗口编排、参数传入和启动环境。
-nav2_rf2o_sim_launch.py 也只包含上述功能包的公开 launch。
-扫描门控实现位于 src/localization/adapters/scan_tf_gate。
-脚本在已存在同名会话时拒绝重复启动，避免两个节点争用 TF 或速度话题。
+## 停止与日志
 
-拆分后再次通过 tmux 实例完成端到端验证：Nav2 四个服务器 active，
-0.8 m 目标返回 SUCCEEDED，底盘位移约 0.717 m；
-78 帧放行扫描全部匹配同时间戳里程计。统一停止入口为 scripts/kill_all.sh。
+```bash
+bash scripts/kill_all.sh
+tmux attach -t mapping_rf2o
+tmux attach -t nav_rf2o
+```
+
+两个 sh 都是完整的窗口编排文件，没有探索专用 sh 包装层。
+算法和配置仍由所属功能包的 launch 管理。
+
+## 联调记录
+
+- RF2O + slam_toolbox + HGVD：观测到 99 次有效地图、74 次拓扑更新、
+  719 条非零速度命令，底盘最大位移约 4.94 m。
+- 独立建图保存 /tmp/rf2o_modes_map.yaml 后关闭全部建图节点，再由导航脚本加载。
+- AMCL 与四个 Nav2 服务器均 active，收到 12 次 AMCL 定位；
+  没有 slam_toolbox/HGVD 运行，前方 0.8 m 目标返回 SUCCEEDED，
+  底盘位移约 0.677 m，位于 0.15 m 目标容差内。
+- 测试实例均已通过 kill_all.sh 关闭。
