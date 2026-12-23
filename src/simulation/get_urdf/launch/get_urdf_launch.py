@@ -120,7 +120,7 @@ def launch_setup(context):
 
 def generate_launch_description():
     pkg_share_path = get_package_share_directory('get_urdf')
-    default_world_path = os.path.join(pkg_share_path, 'worlds', 'map_scene_1.world')
+    default_world_path = os.path.join(pkg_share_path, 'worlds', 'test_world.world')
 
     return LaunchDescription([
         DeclareLaunchArgument(

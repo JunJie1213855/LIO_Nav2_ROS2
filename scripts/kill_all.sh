@@ -210,6 +210,7 @@ echo "── 阶段 4: 清理 launch 进程 ──"
 
 ALL_LAUNCH_PATTERNS=(
     "get_urdf_launch.py"
+    "gazebo_worlds_launch.py"
     "sensor_scan_generation_launch.py"
     "pointcloud_to_laserscan_launch.py"
     "mapping.launch.py"

@@ -23,7 +23,8 @@ fi
 source /opt/ros/humble/setup.bash
 source "$WS/install/setup.bash"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
-WORLD="$(ros2 pkg prefix --share get_urdf)/worlds/map_scene_4.world"
+# WORLD="$(ros2 pkg prefix --share get_urdf)/worlds/house.world"
+WORLD="/home/ros/rosws/LIO_Nav2_ROS2/src/simulation/get_urdf/worlds/house.world"
 BRINGUP="$(ros2 pkg prefix --share nav2_planner_bringup)"
 HGVD=true
 HGVD_PARAMS=
@@ -89,8 +90,10 @@ new_win() {
 # 以下窗口并发运行；启动顺序不代表下游节点已经就绪。
 
 # ================ Gazebo 仿真与单线雷达（发布 /scan_raw、/clock）================
-new_win "Gazebo" ros2 launch get_urdf get_urdf_launch.py \
-  robot:=diff_robot_2d_laser_odom "world_path:=$WORLD" "gui:=$GUI" rviz:=false
+# new_win "Gazebo" ros2 launch get_urdf get_urdf_launch.py \
+#   robot:=diff_robot_2d_laser_odom "world_path:=$WORLD" "gui:=$GUI" rviz:=false
+new_win "Gazebo" ros2 launch get_urdf gazebo_worlds_launch.py  world:=office_cpr
+
 
 # ================ RF2O 激光里程计（/scan_raw -> /odom + odom→base_footprint TF）================
 # 算法包 rf2o_laser_odometry；该 launch 创建 rf2o_laser_odometry_node。
