@@ -22,7 +22,7 @@ BRINGUP="$(ros2 pkg prefix --share nav2_planner_bringup)"
 MAP=
 RVIZ=true
 GUI=true
-TOLERANCE=0.15
+TOLERANCE=0.05
 DRY_RUN=false
 for arg in "$@"; do
   case "$arg" in

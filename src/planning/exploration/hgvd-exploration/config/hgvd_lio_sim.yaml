@@ -22,7 +22,7 @@ hgvd_explorer:
     min_unknown_region_cells: 70
     # 可通行格中心到最近占用格中心的最小距离，单位 m。0 关闭过滤。
     # 调大能排除更多贴墙目标和窄缝，但也会减少可探索的狭窄通道。
-    obstacle_clearance_m: 0.25
+    obstacle_clearance_m: 0.30
     # 大于等于此值的地图格视为障碍，取值 1 到 100。0 是空闲，其余值作为未知处理。
     occupied_threshold: 65
     # 机器人落在未知格时，搜索空闲规划起点的半径，单位 m。0 关闭搜索。
@@ -32,6 +32,8 @@ hgvd_explorer:
     min_goal_distance_m: 0.35
     # 换目标所需的最小评分优势。评分以米为尺度，调大可减少主动换点。
     goal_switch_margin_m: 1.0
+    # 普通评分换点至少等待 15 秒，让 Nav2 完成转向/恢复；失效和超时仍立即处理。
+    goal_min_duration_s: 15.0
     # HGVD 的规划周期，单位 s。调小会更频繁地检查地图和目标。
     planning_period_s: 0.5
     # 单个目标的执行超时，单位 s。
@@ -48,3 +50,13 @@ hgvd_explorer:
     # 采样步长，单位格。调大使采样更稀疏，全局步长必须大于局部步长。
     local_sample_stride: 2
     global_sample_stride: 8
+
+    # 当前格已知空闲但不足净距时，请求 Nav2 碰撞检查的低速直线恢复。
+    near_obstacle_recovery: true
+    recovery_distance_m: 0.15
+    recovery_speed_mps: 0.03
+    recovery_timeout_s: 10.0
+    recovery_max_attempts: 10
+    recovery_cooldown_s: 30.0
+    # 左右转向与退让组合；转动轨迹仍由 Nav2 Spin 碰撞检查。
+    recovery_turn_angle_rad: 0.15

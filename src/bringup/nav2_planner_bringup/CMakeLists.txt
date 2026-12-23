@@ -35,6 +35,11 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_test REQUIRED)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  ament_add_test(rf2o_collision_contract
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/rf2o_collision_contract.py"
+    TIMEOUT 20 GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files

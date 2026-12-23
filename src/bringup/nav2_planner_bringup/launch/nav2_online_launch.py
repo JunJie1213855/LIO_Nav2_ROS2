@@ -27,6 +27,7 @@ def generate_launch_description():
         'autostart', default_value='true')
 
     lifecycle_nodes = [
+        'velocity_smoother',
         'planner_server',
         'controller_server',
         'bt_navigator',
@@ -42,7 +43,7 @@ def generate_launch_description():
         parameters=[params_file, {'use_sim_time': use_sim_time}],
     )
 
-    # ================ 局部控制：nav2_controller / controller_server（输出 /cmd_vel）================
+    # ================ 局部控制：nav2_controller / controller_server（输出 /cmd_vel_nav，交给速度平滑器）================
     def launch_controller(context):
         overrides = {'use_sim_time': use_sim_time}
         tolerance = LaunchConfiguration('goal_xy_tolerance').perform(context)
@@ -58,6 +59,7 @@ def generate_launch_description():
             name='controller_server',
             output='screen',
             parameters=[params_file, overrides],
+            remappings=[('cmd_vel', 'cmd_vel_nav')],
         )]
 
     # ================ 导航行为树：nav2_bt_navigator / bt_navigator ================
@@ -76,6 +78,18 @@ def generate_launch_description():
         name='behavior_server',
         output='screen',
         parameters=[params_file, {'use_sim_time': use_sim_time}],
+        remappings=[('cmd_vel', 'cmd_vel_nav')],
+    )
+
+    # ================ 速度平滑：控制/恢复指令 -> 限加速度 -> Gazebo /cmd_vel ================
+    velocity_smoother = Node(
+        package='nav2_velocity_smoother',
+        executable='velocity_smoother',
+        name='velocity_smoother',
+        output='screen',
+        parameters=[params_file, {'use_sim_time': use_sim_time}],
+        remappings=[('cmd_vel', 'cmd_vel_nav'),
+                    ('cmd_vel_smoothed', 'cmd_vel')],
     )
 
     # ================ 生命周期管理：按顺序配置、激活上述 Nav2 节点 ================
@@ -102,5 +116,6 @@ def generate_launch_description():
         OpaqueFunction(function=launch_controller),
         bt_navigator,
         behavior_server,
+        velocity_smoother,
         lifecycle_manager,
     ])

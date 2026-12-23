@@ -156,8 +156,14 @@
   <joint name="laser_joint" type="fixed">
     <parent link="base_link"/>
     <child link="laser"/>
-    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+    <origin xyz="0 0 0.20" rpy="0 0 0"/>
   </joint>
+
+  <!-- Keep the physical sensor on its own link. Fixed-joint lumping in Classic
+       can expose the chassis as false near-field returns from the merged link. -->
+  <gazebo reference="laser_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
 
   <!-- Gazebo 差分驱动插件 -->
   <gazebo>

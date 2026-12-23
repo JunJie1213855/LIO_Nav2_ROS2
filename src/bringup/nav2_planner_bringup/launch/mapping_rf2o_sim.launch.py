@@ -35,7 +35,7 @@ def generate_launch_description():
         DeclareLaunchArgument('hgvd_params_file', default_value=os.path.join(hgvd, 'config', 'hgvd_lio_sim.yaml')),
         DeclareLaunchArgument('gazebo_gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
-        DeclareLaunchArgument('goal_xy_tolerance', default_value='0.15'),
+        DeclareLaunchArgument('goal_xy_tolerance', default_value='0.05'),
         OpaqueFunction(function=validate_world),
         # ================ Gazebo + 单线雷达（/scan_raw）================
         include('get_urdf_launch.py', {

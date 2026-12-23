@@ -62,6 +62,7 @@ namespace hgvd
     void update_map(int width, int height, double resolution, std::vector<int8_t> grid, bool reset = false);
     bool update(Cell robot);
     bool reachable(Cell cell) const;
+    double obstacle_distance_m(Cell cell) const;
     bool valid_exploration_goal(Cell cell) const;
     std::optional<Cell> start_cell(Cell robot, double gx, double gy, double search_m) const;
     std::vector<Cell> viewpoints(Cell robot, double x, double y, double minimum_m,

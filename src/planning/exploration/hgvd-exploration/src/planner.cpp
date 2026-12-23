@@ -49,6 +49,11 @@ namespace hgvd
     return p.x >= 0 && p.y >= 0 && p.x < width_ && p.y < height_;
   }
 
+  double Planner::obstacle_distance_m(Cell p) const
+  {
+    return inside(p) ? euclidean_[index(p)] * resolution_ : 0.0;
+  }
+
   bool Planner::reachable(Cell p) const
   {
     return component_ > 0 && inside(p) && components_[index(p)] == component_;

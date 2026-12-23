@@ -5,11 +5,11 @@
 # 数据流：
 #   Gazebo /scan_raw -> RF2O -> /odom + odom -> base_footprint TF
 #   /scan_raw -> ScanTF（等待扫描时刻的 TF）-> /scan -> slam_toolbox
-#   slam_toolbox -> /map + map -> odom TF -> Nav2 -> /cmd_vel -> Gazebo
+#   slam_toolbox -> /map + map -> odom TF -> Nav2 -> /cmd_vel_nav -> velocity_smoother -> /cmd_vel -> Gazebo
 # 启动：bash scripts/mapping_rf2o_sim.sh
 # 日志：tmux attach -t mapping_rf2o（Ctrl-b n/p 切换，Ctrl-b d 脱离）
 # 停止：bash scripts/kill_all.sh
-# 参数：world_path:=绝对路径 gazebo_gui:=true/false rviz:=true/false
+# 参数：world:=office_cpr（外部数据集世界）或 world_path:=绝对路径；gazebo_gui/rviz:=true/false
 # ============================================================
 set -e
 
@@ -24,19 +24,29 @@ source /opt/ros/humble/setup.bash
 source "$WS/install/setup.bash"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
 # WORLD="$(ros2 pkg prefix --share get_urdf)/worlds/house.world"
-WORLD="/home/ros/rosws/LIO_Nav2_ROS2/src/simulation/get_urdf/worlds/house.world"
+WORLD=
 BRINGUP="$(ros2 pkg prefix --share nav2_planner_bringup)"
+SIM_WORLD=office_cpr
+SPAWN_X=0.0
+SPAWN_Y=0.0
+SPAWN_Z=0.10
+SPAWN_YAW=0.0
 HGVD=true
 HGVD_PARAMS=
 RETURN_TO_START=false
 NAVIGATION_ENABLED=true
 RVIZ=true
 GUI=true
-TOLERANCE=0.15
+TOLERANCE=0.05
 DRY_RUN=false
 for arg in "$@"; do
   case "$arg" in
-    world_path:=*) WORLD="${arg#world_path:=}" ;;
+    world_path:=*) WORLD="${arg#world_path:=}"; SIM_WORLD="$WORLD" ;;
+    world:=*) SIM_WORLD="${arg#world:=}" ;;
+    spawn_x:=*) SPAWN_X="${arg#spawn_x:=}" ;;
+    spawn_y:=*) SPAWN_Y="${arg#spawn_y:=}" ;;
+    spawn_z:=*) SPAWN_Z="${arg#spawn_z:=}" ;;
+    spawn_yaw:=*) SPAWN_YAW="${arg#spawn_yaw:=}" ;;
     rviz:=*) RVIZ="${arg#rviz:=}" ;;
     gazebo_gui:=*) GUI="${arg#gazebo_gui:=}" ;;
     goal_xy_tolerance:=*) TOLERANCE="${arg#goal_xy_tolerance:=}" ;;
@@ -48,7 +58,7 @@ for arg in "$@"; do
     *) echo "Unknown argument: $arg"; exit 2 ;;
   esac
 done
-[[ -f "$WORLD" ]] || { echo "World does not exist: $WORLD"; exit 2; }
+[[ -z "$WORLD" || -f "$WORLD" ]] || { echo "World does not exist: $WORLD"; exit 2; }
 [[ "$RVIZ" =~ ^(true|false)$ && "$GUI" =~ ^(true|false)$ ]] || { echo "rviz/gazebo_gui must be true or false"; exit 2; }
 [[ "$HGVD" =~ ^(true|false)$ && "$RETURN_TO_START" =~ ^(true|false)$ && "$NAVIGATION_ENABLED" =~ ^(true|false)$ ]] || {
   echo "hgvd/return_to_start/navigation_enabled must be true or false"; exit 2;
@@ -92,7 +102,9 @@ new_win() {
 # ================ Gazebo 仿真与单线雷达（发布 /scan_raw、/clock）================
 # new_win "Gazebo" ros2 launch get_urdf get_urdf_launch.py \
 #   robot:=diff_robot_2d_laser_odom "world_path:=$WORLD" "gui:=$GUI" rviz:=false
-new_win "Gazebo" ros2 launch get_urdf gazebo_worlds_launch.py  world:=office_cpr
+new_win "Gazebo" ros2 launch get_urdf gazebo_worlds_launch.py \
+  "world:=$SIM_WORLD" "gui:=$GUI" rviz:=false \
+  "spawn_x:=$SPAWN_X" "spawn_y:=$SPAWN_Y" "spawn_z:=$SPAWN_Z" "spawn_yaw:=$SPAWN_YAW"
 
 
 # ================ RF2O 激光里程计（/scan_raw -> /odom + odom→base_footprint TF）================
@@ -115,7 +127,7 @@ fi
 new_win "SLAM" ros2 launch slam_toolbox online_async_launch.py \
   use_sim_time:=true "slam_params_file:=$BRINGUP/config/slam_toolbox_2d_params.yaml"
 
-# ================ Nav2 在线导航（地图 / 扫描 / 里程计 -> /cmd_vel）================
+# ================ Nav2 + 速度平滑（/cmd_vel_nav -> 限加速度 -> /cmd_vel）================
 new_win "Nav2" ros2 launch nav2_planner_bringup nav2_online_launch.py \
   use_sim_time:=true "params_file:=$BRINGUP/config/nav2_2d_exploration_params.yaml" \
   "goal_xy_tolerance:=$TOLERANCE"
