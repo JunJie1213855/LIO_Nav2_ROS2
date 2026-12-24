@@ -34,10 +34,19 @@ hgvd_explorer:
     goal_switch_margin_m: 1.0
     # 普通评分换点至少等待 15 秒，让 Nav2 完成转向/恢复；失效和超时仍立即处理。
     goal_min_duration_s: 15.0
+    # 保持仍有效的目标直到到达或无进展，避免评分变化引起频繁抢占。
+    allow_goal_switching: false
     # HGVD 的规划周期，单位 s。调小会更频繁地检查地图和目标。
     planning_period_s: 0.5
     # 单个目标的执行超时，单位 s。
     goal_timeout_s: 120.0
+    # 探索中间点：连续停留在 10 cm 内 1 秒即可收尾，不等待终点朝向。
+    # 只影响 HGVD 探索；返航与手动 Nav2 Goal 仍用原来的 Nav2 到达判定。
+    exploration_arrival_distance_m: 0.10
+    exploration_arrival_hold_s: 1.0
+    # 20 秒内到目标的距离没有累计改善 5 cm，取消并冷却旧点。
+    exploration_progress_timeout_s: 20.0
+    exploration_progress_distance_m: 0.05
     # 目标失败后的重试冷却时间，单位 s。
     failed_goal_retry_s: 30.0
 

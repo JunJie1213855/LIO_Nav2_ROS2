@@ -104,6 +104,10 @@ namespace
     bool returning;
     Handle::SharedPtr handle;
     bool canceling = false;
+    bool exploration_reached = false, stalled = false;
+    double best_distance = std::numeric_limits<double>::infinity();
+    double progress_at = 0.0;
+    std::optional<double> arrival_since = std::nullopt;
   };
 } // namespace
 
@@ -123,7 +127,12 @@ public:
     start_search_ = numeric_parameter("unknown_start_search_m", 0.25, true);
     min_distance_ = numeric_parameter("min_goal_distance_m", 0.35, true);
     switch_margin_ = numeric_parameter("goal_switch_margin_m", 1.0, true);
+    allow_goal_switching_ = declare_parameter("allow_goal_switching", false);
     goal_min_duration_ = numeric_parameter("goal_min_duration_s", 0.0, true);
+    arrival_distance_ = numeric_parameter("exploration_arrival_distance_m", 0.10);
+    arrival_hold_ = numeric_parameter("exploration_arrival_hold_s", 1.0);
+    progress_timeout_ = numeric_parameter("exploration_progress_timeout_s", 20.0);
+    progress_distance_ = numeric_parameter("exploration_progress_distance_m", 0.05);
     goal_timeout_ = numeric_parameter("goal_timeout_s", 120.0);
     retry_delay_ = numeric_parameter("failed_goal_retry_s", 30.0);
     recovery_enabled_ = declare_parameter("near_obstacle_recovery", false);
@@ -293,6 +302,10 @@ private:
       }
       return;
     }
+    if (active_ && active_->canceling) {
+      // Wait for the terminal action result before sending another goal or recovery.
+      return;
+    }
     if (active_)
     {
       if (active_->handle)
@@ -349,6 +362,31 @@ private:
     if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(yaw))
     {
       return;
+    }
+    if (active_ && active_->handle && !active_->returning) {
+      const double distance = std::hypot(x - active_->pose.pose.position.x,
+                                         y - active_->pose.pose.position.y);
+      if (distance <= arrival_distance_) {
+        if (!active_->arrival_since) active_->arrival_since = now;
+        if (now - *active_->arrival_since >= arrival_hold_) {
+          active_->exploration_reached = true;
+          RCLCPP_INFO(get_logger(), "HGVD exploration point reached (distance %.3f m); canceling final alignment", distance);
+          cancel_goal();
+          return;
+        }
+      } else {
+        active_->arrival_since.reset();
+      }
+      if (active_->best_distance - distance >= progress_distance_) {
+        active_->best_distance = distance;
+        active_->progress_at = now;
+      }
+      if (now - active_->progress_at >= progress_timeout_) {
+        active_->stalled = true;
+        RCLCPP_WARN(get_logger(), "HGVD goal made no distance progress for %.1f s (remaining %.3f m); canceling and excluding", progress_timeout_, distance);
+        cancel_goal();
+        return;
+      }
     }
     const auto [gx, gy] = geometry_->grid_position(x, y);
     const auto pose_cell = geometry_->grid_cell(gx, gy);
@@ -478,7 +516,7 @@ private:
     }
     if (active_)
     {
-      if (now - active_->sent_at >= goal_min_duration_ &&
+      if (allow_goal_switching_ && now - active_->sent_at >= goal_min_duration_ &&
           choice != active_->cell && present - best > switch_margin_)
       {
         cancel_goal();
@@ -702,6 +740,7 @@ private:
         return;
       }
       active_->handle = std::move(handle);
+      active_->progress_at = get_clock()->now().seconds();
       publish_goal(&active_->pose);
       RCLCPP_INFO(get_logger(), "%s (%.3f, %.3f)", active_->returning ? "Returning to start" : "Navigating to HGVD viewpoint",
                   active_->pose.pose.position.x, active_->pose.pose.position.y);
@@ -750,7 +789,8 @@ private:
   void finish(rclcpp_action::ResultCode result, const char *detail)
   {
     const double now = get_clock()->now().seconds();
-    const bool success = result == rclcpp_action::ResultCode::SUCCEEDED;
+    const bool success = result == rclcpp_action::ResultCode::SUCCEEDED ||
+        (active_->exploration_reached && result == rclcpp_action::ResultCode::CANCELED);
     if (active_->returning)
     {
       if (success)
@@ -775,12 +815,14 @@ private:
       {
         excluded_[active_->cell] = now + 2.0;
       }
-      else if (result != rclcpp_action::ResultCode::CANCELED || !active_->canceling)
+      else if (active_->stalled || result != rclcpp_action::ResultCode::CANCELED || !active_->canceling)
       {
         excluded_[active_->cell] = now + retry_delay_;
         RCLCPP_WARN(get_logger(), "HGVD goal failed: %s (%d)", detail, int(result));
       }
     }
+    RCLCPP_INFO(get_logger(), "HGVD goal finalized: %s; selecting next exploration point",
+                success ? "reached" : (active_->stalled ? "no progress" : "ended"));
     active_.reset();
     publish_goal(nullptr);
   }
@@ -897,7 +939,9 @@ private:
 
   std::string robot_frame_;
   double period_, min_distance_, switch_margin_, goal_timeout_, retry_delay_;
+  bool allow_goal_switching_;
   double goal_min_duration_;
+  double arrival_distance_, arrival_hold_, progress_timeout_, progress_distance_;
   double start_search_;
   int threshold_;
   bool return_enabled_;

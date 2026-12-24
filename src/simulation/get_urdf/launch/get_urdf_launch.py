@@ -101,7 +101,7 @@ def launch_setup(context):
                     name='urdf_spawner',
                     output='screen',
                     arguments=['-entity', robot, '-topic', 'robot_description',
-                               '-timeout', '30.0'] + spawn_pose,
+                               '-timeout', '120.0'] + spawn_pose,
                     parameters=[{'use_sim_time': True}]
                 )
             ]

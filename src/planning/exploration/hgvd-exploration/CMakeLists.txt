@@ -24,6 +24,9 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_test REQUIRED)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  ament_add_test(explorer_arrival_test
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/explorer_arrival_test.py"
+    TIMEOUT 30 GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
   ament_add_test(explorer_goal_hold_test
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/explorer_goal_hold_test.py"
     TIMEOUT 40 GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
