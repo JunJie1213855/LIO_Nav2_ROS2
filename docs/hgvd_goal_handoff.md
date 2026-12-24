@@ -51,3 +51,17 @@ bash scripts/mapping_rf2o_sim.sh world:=office_cpr
 office_cpr 世界，Gazebo 从 (0,0,0.10) 启动。全程未发送手动 Nav2 Goal。四个探索点分别在 0.057 m、0.060 m、0.068 m、0.062 m 距离处自动收尾，并各在约 0.5 s 后自动派发下一目标。中途仍有地图更新导致的目标失效取消，随后能够自动继续，不将这些取消记为到达。
 
 15 项测试通过（0 errors / 0 failures），使用与运行脚本相同的 rmw_cyclonedds_cpp。未指定 RMW 的一次测试环境未发现地图，已以正确 RMW 重新执行并全部通过。
+
+## 无探索点自动返回 home
+
+标准参数、mapping_rf2o_sim.sh 及 2D 探索组合 launch 默认启用 return_to_start。home 为当前进程启动后、地图和 TF 有效且规划起点无需借用附近空闲格时，记录的第一个机器人 map 位姿（包含朝向），不是硬编码的地图 (0,0)。启动日志会输出 Recorded home pose。
+
+无活跃目标且没有符合过滤条件的可达探索点时，切换为返航并由 Nav2 导航到 home。即使候选点只是被临时排除，也会按此策略立即返航。返航成功后停止探索；失败冷却后重试，最多三次。地图/TF 尚未就绪或 home 不可达时等待，保留碰撞检查。
+
+```bash
+bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+# 本次不返航时可显式关闭：
+bash scripts/mapping_rf2o_sim.sh world:=office_cpr return_to_start:=false
+```
+
+新增 explorer_return_home_test 模拟探索后候选耗尽，验证目标为原始 home、首次返航失败后仍返回相同 home，以及成功后不再派发目标。

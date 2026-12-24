@@ -11,7 +11,7 @@ hgvd_explorer:
     # 是否派发导航目标。设为 false 可以静止查看候选点。
     navigation_enabled: true
     # 没有活跃目标且候选为空时尝试返航。候选暂时被滤完时也可能触发。
-    return_to_start: false
+    return_to_start: true
     # 是否发布拓扑和目标标记。RViz 窗口由启动参数 rviz 控制。
     visualize: true
     # 留空关闭分阶段计时。使用 CSV 时应填写一个尚不存在的文件路径。

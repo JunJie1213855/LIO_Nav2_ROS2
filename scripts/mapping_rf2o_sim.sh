@@ -33,10 +33,11 @@ SPAWN_Z=0.10
 SPAWN_YAW=0.0
 HGVD=true
 HGVD_PARAMS=
-RETURN_TO_START=false
+# 无可用探索点时返回本次记录的 home。
+RETURN_TO_START=true
 NAVIGATION_ENABLED=true
 RVIZ=true
-GUI=true
+GUI=false
 TOLERANCE=0.05
 DRY_RUN=false
 for arg in "$@"; do

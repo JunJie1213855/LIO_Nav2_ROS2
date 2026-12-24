@@ -12,6 +12,8 @@ PCD
 *.svg
 !docs/images/controller_comparison/*.svg
 *.pcd
+output
+
 # 大型二进制文件与深度学习模型
 *.pt
 *.pth

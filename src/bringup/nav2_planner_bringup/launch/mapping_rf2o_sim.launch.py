@@ -31,7 +31,7 @@ def generate_launch_description():
             sim, 'worlds', 'rf2o_2d.world')),
         DeclareLaunchArgument('hgvd', default_value='true'),
         DeclareLaunchArgument('navigation_enabled', default_value='true'),
-        DeclareLaunchArgument('return_to_start', default_value='false'),
+        DeclareLaunchArgument('return_to_start', default_value='true'),
         DeclareLaunchArgument('hgvd_params_file', default_value=os.path.join(hgvd, 'config', 'hgvd_lio_sim.yaml')),
         DeclareLaunchArgument('gazebo_gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),

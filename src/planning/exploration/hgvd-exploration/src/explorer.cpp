@@ -426,6 +426,8 @@ private:
       if (!anchored && !start_pose_)
       {
         start_pose_ = make_pose(point(x, y), yaw);
+        RCLCPP_INFO(get_logger(), "Recorded home pose (%.3f, %.3f), yaw %.3f rad in %s",
+                    x, y, yaw, geometry_->frame.c_str());
       }
       if (exploration_complete_)
       {

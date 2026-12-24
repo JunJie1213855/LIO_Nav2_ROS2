@@ -25,7 +25,7 @@ def generate_launch_description():
         DeclareLaunchArgument('gazebo_gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('navigation_enabled', default_value='true'),
-        DeclareLaunchArgument('return_to_start', default_value='false'),
+        DeclareLaunchArgument('return_to_start', default_value='true'),
         include(os.path.join(bringup, 'launch', 'mapping_2d_launch.py'), {
             'estimator': LaunchConfiguration('estimator'),
             'world_path': LaunchConfiguration('world_path'),
