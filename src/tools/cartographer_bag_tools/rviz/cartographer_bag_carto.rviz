@@ -1,0 +1,75 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Class: ''
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 48; 48
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Cell Size: 1
+  - Class: rviz_default_plugins/RobotModel
+    Name: Robot
+    Enabled: true
+    Alpha: 1
+    Collision Enabled: false
+    Description Source: Topic
+    Description Topic:
+      Value: /robot_description
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+    Links:
+      All Links Enabled: true
+    Visual Enabled: true
+  - Class: rviz_default_plugins/Map
+    Name: Cartographer map
+    Enabled: true
+    Alpha: 0.8
+    Color Scheme: map
+    Topic:
+      Value: /map
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Matched scan
+    Enabled: true
+    Alpha: 1
+    Autocompute Intensity Bounds: true
+    Axis: Z
+    Channel Name: intensity
+    Color: 255; 170; 40
+    Color Transformer: FlatColor
+    Decay Time: 0
+    Position Transformer: XYZ
+    Selectable: true
+    Size (Pixels): 3
+    Size (m): 0.05
+    Style: Flat Squares
+    Topic:
+      Value: /scan_matched_points2
+      Durability Policy: Volatile
+      Reliability Policy: Reliable
+    Use Fixed Frame: true
+    Use rainbow: false
+  - Class: rviz_default_plugins/TF
+    Name: TF
+    Enabled: true
+    Show Names: true
+    Show Axes: true
+    Show Arrows: false
+    Marker Scale: 0.4
+  Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 100
+      Angle: 0
+      X: 0
+      Y: 0
