@@ -83,10 +83,8 @@ KISS-Matcher 和 small_gicp 随工作空间编译。KISS-Matcher 通过 CMake �
 | | `2dslam/mapping_rf2o_2dlidar_sim.sh` | 2D 单线激光雷达 → RF2O + slam_toolbox + Nav2/HGVD |
 | **仿真 · 建图（mid360）** | `2dslam/mapping_mid360_sim.sh` | MID360 三维雷达 + LIO + SLAM Toolbox |
 | | `2dslam/mapping_carto_mid360_sim.sh` | MID360 三维点云高度切片→2D PointCloud2 → Cartographer 2D；FAST-LIO `/odom` 先验（`use_odometry=true`） |
-| | `2dslam/mapping_carto_mid360_sim_single.sh` | MID360 三维点云高度切片→2D PointCloud2 → Cartographer 2D；无 FAST-LIO（纯 scan matching + IMU） |
 | **仿真 · 导航** | `2dslam/nav2_mid360_sim.sh` | Gazebo + FAST-LIO + KISS-Matcher + Nav2 |
 | | `2dslam/nav2_carto_mid360_sim.sh` | Gazebo + FAST-LIO + Cartographer 纯定位 + Nav2 |
-| | `2dslam/nav2_carto_mid360_sim_single.sh` | 精简导航：Gazebo + Cartographer 纯定位 + Nav2（无 LIO） |
 | **仿真 · 2D** | `2dslam/nav2_carto_2dlidar_sim.sh` | 2D 单线 LiDAR + Cartographer + Nav2 |
 | | `2dslam/nav2_rf2o_2dlidar_sim.sh` | 2D 单线 LiDAR → RF2O → AMCL 重定位 → Nav2（需已有地图） |
 | **仿真 · SCAN-Planner** | `3dslam/nav2_scan_mid360_sim.sh` | Gazebo + FAST-LIO + SCAN-Planner 局部避障 |
@@ -189,8 +187,10 @@ python3 scripts/helper/view_pcd.py <pcd文件> [--zmin 下界] [--zmax 上界] [
 > - `2dlidar`：二维单线激光雷达，直接使用 `LaserScan` / `MultiEchoLaserScan` 做二维建图/导航，**不经过三维点云切层投影**。例：`2dslam/mapping_carto_2dlidar_sim.sh`、`2dslam/nav2_carto_2dlidar_sim.sh`、`2dslam/mapping_rf2o_2dlidar_bag.sh`。
 > - `mid360`：MID360 三维激光雷达（Gazebo 仿真）。Cartographer 版本先用 `pointcloud_to_cloud2d` 保留 0.3–2.0 m 高度切片并把 `z` 置 0，发布 `/cloud_2d (PointCloud2)`，Cartographer 以 `num_point_clouds=1, points2:=/cloud_2d` 消费。例：`2dslam/mapping_carto_mid360_sim.sh`、`2dslam/nav2_carto_mid360_sim.sh`、`2dslam/exploration_tare_mid360_sim.sh`。
 > - `airy`：RoboSense Airy 三维激光雷达数据集/rosbag 回放。例：`roboairy/robo_mapping_carto_airy_bag.sh`、`roboairy/exploration_tare_airy_bag.sh`。
-> - 模式：`sim` = Gazebo 仿真，`bag` = rosbag 回放，`single` = 不接 LIO/外部里程计的单进程版本。
-> - 完整版 `2dslam/mapping_carto_mid360_sim.sh` 的 `cartographer_mid360_full.lua` 设置 `use_odometry=true`，从 FAST-LIO→lio_interface→sensor_scan_generation 得到 `/odom` 作为位姿先验；`2dslam/mapping_carto_mid360_sim_single.sh` 不使用外部里程计。
+> - 模式：`sim` = Gazebo 仿真，`bag` = rosbag 回放。
+> - `2dslam/mapping_carto_mid360_sim.sh` 的 `cartographer_mid360_full.lua` 设置 `use_odometry=true`，从 FAST-LIO→lio_interface→sensor_scan_generation 得到 `/odom` 作为位姿先验。
+>
+> 每个脚本的功能、参数、停止方式，以及 14 个仿真脚本对应的 Mermaid 流程图，见 [`scripts/README.md`](scripts/README.md)。
 
 ### 5.1 `2dslam/mapping_mid360_sim.sh` — Gazebo + LIO + SLAM Toolbox
 
@@ -225,15 +225,7 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
     -pbstream_filename .../map.pbstream -map_filestem .../my_map
 ```
 
-### 5.3 `2dslam/mapping_carto_mid360_sim_single.sh` — MID360 三维点云切层投影二维，无 FAST-LIO
-
-只用 Gazebo + Cartographer，去掉 FAST-LIO / lio_interface / sensor_scan_generation，纯 scan matching + IMU 建图；输入仍是切层投影后的 `/cloud_2d (PointCloud2)`，不是 LaserScan。
-
-```bash
-./scripts/2dslam/mapping_carto_mid360_sim_single.sh
-```
-
-### 5.4 `2dslam/mapping_carto_2dlidar_sim.sh` — 2D 单线激光雷达直接二维建图
+### 5.3 `2dslam/mapping_carto_2dlidar_sim.sh` — 2D 单线激光雷达直接二维建图
 
 `2dlidar` 版本直接消费 Gazebo 的 `/scan_raw (LaserScan)` + `/imu`，并以 `/odom_sim` 作为轮式里程计先验；不经过 `pointcloud_to_cloud2d`，也不是 MID360 三维点云切层。
 
@@ -264,14 +256,6 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
 ```
 
 > 前置：`map.pbstream` 已准备好，且 Nav2 `map_server` 加载的 `.pgm` 与 pbstream 对应。
-
-### 6.3 `2dslam/nav2_carto_mid360_sim_single.sh` — 精简导航
-
-只用 Gazebo + Cartographer 纯定位 + Nav2，去掉 LIO / KISS-Matcher。可指定 pbstream 路径：
-
-```bash
-./scripts/2dslam/nav2_carto_mid360_sim_single.sh [pbstream路径]
-```
 
 ## 7. 仿真 · 2D 单线 LiDAR
 

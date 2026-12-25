@@ -27,9 +27,11 @@ category directory.
 | `airy` | RoboSense Airy 3D LiDAR, rosbag datasets | Dataset playback workflows such as `roboairy/robo_mapping_carto_airy_bag.sh` and `roboairy/exploration_tare_airy_bag.sh`. |
 
 `2dslam/mapping_carto_mid360_sim.sh` uses FAST-LIO-derived `/odom` as the Cartographer
-odometry prior (`use_odometry=true`); `2dslam/mapping_carto_mid360_sim_single.sh` runs
-Cartographer without FAST-LIO/external odometry (`use_odometry=false`).
+odometry prior (`use_odometry=true`).
 The pre-rename bare names are retired; always include the sensor token.
+
+See `scripts/README.md` (in the workspace `scripts/` directory) for the full
+function, usage, options, and Mermaid flowcharts of every simulation script.
 
 * `scripts/multi_echo_to_laser_scan.py` — `sensor_msgs/MultiEchoLaserScan`
   → `sensor_msgs/LaserScan`. Keeps header/frame/angles/range limits, selects
@@ -72,7 +74,7 @@ colcon build --packages-select cartographer_bag_tools
 source install/setup.bash
 ```
 
-Five orchestration scripts share this package:
+Four orchestration scripts share this package:
 
 * `scripts/2dslam/mapping_rf2o_2dlidar_bag.sh` — RF2O + ScanTF + slam_toolbox; see
   `docs/cartographer_bag_mapping.md`.
@@ -81,6 +83,6 @@ Five orchestration scripts share this package:
   see `docs/cartographer_carto_bag.md`.
 * `scripts/2dslam/mapping_carto_2dlidar_sim.sh` — Gazebo simulation with Cartographer 2D,
   optional Nav2/HGVD exploration and RViz; see `docs/cartographer_carto_sim.md`.
-* `scripts/2dslam/mapping_carto_mid360_sim.sh` / `2dslam/mapping_carto_mid360_sim_single.sh` —
-  MID360 Gazebo pipelines; Cartographer consumes compressed 2D **PointCloud2**
+* `scripts/2dslam/mapping_carto_mid360_sim.sh` —
+  MID360 Gazebo pipeline; Cartographer consumes compressed 2D **PointCloud2**
   `/cloud_2d`, not `/scan` LaserScan; see `docs/cartographer_mid360_cloud2d.md`.

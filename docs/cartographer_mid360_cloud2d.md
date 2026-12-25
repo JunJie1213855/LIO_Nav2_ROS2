@@ -1,5 +1,7 @@
 # MID360 仿真 Cartographer 为什么没有收到 2D 点云 + 修复记录
 
+> 历史说明：本文记录修复过程，其中提到的手动单进程 `*_single.sh` 入口已在后续版本移除；当前脚本与用法以 `scripts/README.md` 为准。
+
 > 传感器标识 `mid360`：这是三维 MID360 激光雷达的切层投影二维建图链路。`pointcloud_to_cloud2d` 将 `/livox/lidar` 的 0.3–2.0 m 高度切片压平为 `z=0` 的 `/cloud_2d (PointCloud2)`，Cartographer 通过 `points2` 消费；不是 2D 单线雷达直接建图（后者脚本带 `2dlidar` 标识）。
 
 针对 `scripts/2dslam/mapping_carto_mid360_sim.sh` 与 `scripts/2dslam/mapping_carto_mid360_sim_single.sh`。
