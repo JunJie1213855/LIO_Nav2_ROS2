@@ -3,6 +3,28 @@
 Input/config helpers for the RF2O bag, Cartographer bag and Gazebo Cartographer
 2D mapping pipelines.
 
+## Cartographer configuration files
+
+All workspace-owned Cartographer Lua configs live in this package's `config/`
+directory (versioned here, installed to
+`share/cartographer_bag_tools/config`):
+
+| File | Purpose |
+|---|---|
+| `config/cartographer_2d.lua` | 2D single-line LiDAR: LaserScan + IMU + odometry |
+| `config/cartographer_mapping.lua` | Legacy 2D mapping: LaserScan + IMU + FAST-LIO `/odom` |
+| `config/cartographer_simple.lua` | Legacy 2D mapping without external odometry |
+| `config/cartographer_localization.lua` | Pure localization from `map.pbstream` |
+| `config/cartographer_sim_2d.lua` | Gazebo 2D `diff_robot_2d_laser_odom` simulation |
+| `config/cartographer_mid360_full.lua` | MID360 3D→2D `PointCloud2` + FAST-LIO odom prior |
+| `config/cartographer_mid360_single.lua` | MID360 3D→2D `PointCloud2`, no external odometry (config retained; matching manual script was removed) |
+
+The legacy launch files stay under
+`nav2_planner_bringup/launch/cartographer_{2d,localization,mapping,simple}_launch.py`,
+but resolve `-configuration_directory` from
+`get_package_share_directory('cartographer_bag_tools')/config`. The official
+upstream `backpack_2d.lua` remains provided by `cartographer_ros` and is not copied.
+
 ## Script naming and sensor convention
 
 All workflow scripts under `scripts/` are grouped by purpose and include the
@@ -11,7 +33,7 @@ sensor category in the filename as `<domain>_<method>_<sensor>_<mode>.sh`:
 | Directory | Contents |
 |---|---|
 | `scripts/2dslam/` | 2D mapping, localization, navigation and exploration workflows (including MID360 slice-projected-to-2D variants). |
-| `scripts/3dslam/` | 3D SCAN-Planner / GroundSeg navigation workflows. |
+| `scripts/3dslam/` | Integrated `mapping_mid360_sim.sh` (MID360 driver/Gazebo → FAST-LIO → TARE → FAR → SCAN-Planner) plus 3D SCAN-Planner / GroundSeg workflows. |
 | `scripts/roboairy/` | RoboSense Airy dataset / rosbag workflows. |
 | `scripts/helper/` | `kill_all.sh`, bag play/save helpers, map/point-cloud/TF utilities. |
 | `scripts/build/` | Build scripts. |

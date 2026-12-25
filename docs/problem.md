@@ -287,7 +287,7 @@ sensor_bridge.tf_bridge().LookupToTracking(time, trajectory_options_[...].publis
 `map→odom` / `odom→base_footprint` 一个都不发。官方 demo（`backpack_2d.lua`）里 `published_frame`
 都等于 tracking_frame，不是 `odom`。
 
-**解决**（`src/bringup/nav2_planner_bringup/config/cartographer_simple.lua`，1 行）：
+**解决**（`src/tools/cartographer_bag_tools/config/cartographer_simple.lua`，1 行）：
 
 ```lua
 - published_frame = "odom",

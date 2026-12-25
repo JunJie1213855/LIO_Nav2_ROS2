@@ -16,8 +16,8 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    pkg_dir = get_package_share_directory('nav2_planner_bringup')
-    config_dir = os.path.join(pkg_dir, 'config')
+    # Cartographer Lua 配置统一由 cartographer_bag_tools 包安装和维护。
+    config_dir = os.path.join(get_package_share_directory('cartographer_bag_tools'), 'config')
 
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
 

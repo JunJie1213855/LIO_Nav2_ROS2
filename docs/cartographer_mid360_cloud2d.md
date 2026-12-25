@@ -12,12 +12,12 @@
 两个旧脚本都沿用旧版 Cartographer 流程：
 
 - 完整版 `cartographer_mid360_sim.sh` 调用 `nav2_planner_bringup/cartographer_mapping_launch.py`
-  + `config/cartographer_mapping.lua`：
+  + `cartographer_bag_tools/config/cartographer_mapping.lua`（该 launch 现在从 cartographer_bag_tools 的 config 目录加载）：
   - `num_laser_scans = 1`、`num_point_clouds = 0`
   - remap 只有 `scan -> /scan`、`imu -> /livox/imu`、`odom -> /odom`
   - **没有 `points2` remap**
 - 单进程版 `cartographer_mid360_sim_single.sh` 调用 `nav2_planner_bringup/cartographer_simple_launch.py`
-  + `config/cartographer_simple.lua`：同样是 `num_laser_scans=1`、`num_point_clouds=0`，只 remap `scan`、`imu`。
+  + `cartographer_bag_tools/config/cartographer_simple.lua`：同样是 `num_laser_scans=1`、`num_point_clouds=0`，只 remap `scan`、`imu`。
 - `num_point_clouds=0` 时 `cartographer_node` 根本不会创建 PointCloud2 订阅；即使你自己发布一个 2D `PointCloud2`
   话题，它也不会收到。Cartographer 点云输入的话题名固定是 `points2`（见
   `/opt/ros/humble/include/cartographer_ros/node_constants.h` 的 `kPointCloud2Topic = "points2"`），
@@ -62,8 +62,9 @@ robot_state_publisher 还没起来）以及等 odom/scan 队列齐全才开始�
 | `launch/cartographer_mid360_single_launch.py` | 启动 `cartographer_node`（`points2:=/cloud_2d`、`imu:=/livox/imu`）+ occupancy grid + `tf_to_odom.py`（把 Cartographer TF 桥接为 `/odom`）。 |
 | `launch/pointcloud_to_cloud2d_launch.py` | 启动压缩节点，可用参数 `input_topic`、`output_topic`、`input_frame`、`min_height`、`max_height`、`range_min`、`range_max`。 |
 
-旧 `cartographer_mapping.lua` / `cartographer_simple.lua` / 两个旧 launch 保持不动，避免影响 `roboairy/robo_mapping_carto_airy_bag.sh`、
-`2dslam/nav2_carto_mid360_sim_single.sh` 等其它工作流。
+这些旧 Cartographer Lua 配置现已统一迁移到 `src/tools/cartographer_bag_tools/config/`；`nav2_planner_bringup` 中的旧 launch
+文件名和启动接口仍然保留，但 `-configuration_directory` 已指向 `cartographer_bag_tools/config`，避免影响
+`roboairy/robo_mapping_carto_airy_bag.sh` 等其它工作流。
 
 两个脚本的修改：
 

@@ -1,5 +1,7 @@
 # TARE + SCAN 目标点模式
 
+> 更新说明：原先的 `scripts/2dslam/exploration_tare_mid360_sim.sh` 一键入口已删除；当前一键流程为 `scripts/3dslam/mapping_mid360_sim.sh`（driver/Gazebo → FAST-LIO → TARE → FAR → SCAN-Planner，默认实机 driver，`sim:=true` 可仿真）。本文下面的 TARE/SCAN 分立 launch 与手动启动方式仍然有效；新的完整脚本在 TARE 与 SCAN 之间加入了 FAR 全局规划，不要同时启动旧的 TARE waypoint_follower 或重复控制器。
+
 链路：`/way_point` (PointStamped) → `tare_scan_goal_bridge` → `/tare_scan/goal`
 (PoseStamped) → SCAN (`fsm.navi_mode=1`) → `/planning/bspline` →
 `closed_loop_controller_car` → `/cmd_vel`。

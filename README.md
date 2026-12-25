@@ -90,7 +90,7 @@ KISS-Matcher 和 small_gicp 随工作空间编译。KISS-Matcher 通过 CMake �
 | **仿真 · SCAN-Planner** | `3dslam/nav2_scan_mid360_sim.sh` | Gazebo + FAST-LIO + SCAN-Planner 局部避障 |
 | | `3dslam/nav2_scan_seg_mid360_sim.sh` | Gazebo + LIO + GroundSeg + SCAN-Planner |
 | | `map_then_scan.sh` | 先建图保存 PCD → SCAN-Planner 加载 PCD 全局规划 |
-| **仿真 · 探索** | `2dslam/exploration_tare_mid360_sim.sh` | Gazebo + FAST-LIO + TARE 自主探索 |
+| **3D SLAM · 探索** | `3dslam/mapping_mid360_sim.sh` | MID360 driver → FAST-LIO → TARE → FAR → SCAN-Planner；默认实机驱动，`sim:=true` 切 Gazebo |
 | | `2dslam/exploration_far_mid360_sim.sh` | Gazebo + FAST-LIO + FAR Planner 自主探索 |
 | | `2dslam/exploration_hgvd_2dlidar_sim.sh` | 2D 单线 LiDAR + RF2O/SRF + slam_toolbox + HGVD |
 | | `2dslam/mapping_hgvd_mid360_sim.sh` | MID360 + LIO + SLAM Toolbox + HGVD |
@@ -185,10 +185,12 @@ python3 scripts/helper/view_pcd.py <pcd文件> [--zmin 下界] [--zmax 上界] [
 >
 > 工作流脚本文件名为 `<功能>_<方法>_<传感器>_<模式>.sh`；辅助/通用工具保留简短原名。
 > - `2dlidar`：二维单线激光雷达，直接使用 `LaserScan` / `MultiEchoLaserScan` 做二维建图/导航，**不经过三维点云切层投影**。例：`2dslam/mapping_carto_2dlidar_sim.sh`、`2dslam/nav2_carto_2dlidar_sim.sh`、`2dslam/mapping_rf2o_2dlidar_bag.sh`。
-> - `mid360`：MID360 三维激光雷达（Gazebo 仿真）。Cartographer 版本先用 `pointcloud_to_cloud2d` 保留 0.3–2.0 m 高度切片并把 `z` 置 0，发布 `/cloud_2d (PointCloud2)`，Cartographer 以 `num_point_clouds=1, points2:=/cloud_2d` 消费。例：`2dslam/mapping_carto_mid360_sim.sh`、`2dslam/nav2_carto_mid360_sim.sh`、`2dslam/exploration_tare_mid360_sim.sh`。
+> - `mid360`：MID360 三维激光雷达。Cartographer 版本先用 `pointcloud_to_cloud2d` 保留 0.3–2.0 m 高度切片并把 `z` 置 0，发布 `/cloud_2d (PointCloud2)`，Cartographer 以 `num_point_clouds=1, points2:=/cloud_2d` 消费。例：`2dslam/mapping_carto_mid360_sim.sh`、`2dslam/nav2_carto_mid360_sim.sh`、`3dslam/mapping_mid360_sim.sh`。
 > - `airy`：RoboSense Airy 三维激光雷达数据集/rosbag 回放。例：`roboairy/robo_mapping_carto_airy_bag.sh`、`roboairy/exploration_tare_airy_bag.sh`。
 > - 模式：`sim` = Gazebo 仿真，`bag` = rosbag 回放。
 > - `2dslam/mapping_carto_mid360_sim.sh` 的 `cartographer_mid360_full.lua` 设置 `use_odometry=true`，从 FAST-LIO→lio_interface→sensor_scan_generation 得到 `/odom` 作为位姿先验。
+>
+> **Cartographer 配置位置**：本工作空间的 7 个 Cartographer Lua 配置统一放在 `src/tools/cartographer_bag_tools/config/`；`nav2_planner_bringup/launch/cartographer_*_launch.py` 虽然保留原文件名，但已改为从 `cartographer_bag_tools` 的安装 `config/` 目录加载。上游官方 `backpack_2d.lua` 仍由 `cartographer_ros` 系统包提供。
 >
 > 每个脚本的功能、参数、停止方式，以及 14 个仿真脚本对应的 Mermaid 流程图，见 [`scripts/README.md`](scripts/README.md)。
 
@@ -340,15 +342,21 @@ source install/setup.bash && ros2 service call /map_save std_srvs/srv/Trigger
 
 ## 9. 仿真 · 自主探索
 
-### 9.1 `2dslam/exploration_tare_mid360_sim.sh` — TARE 自主探索
+### 9.1 `3dslam/mapping_mid360_sim.sh` — MID360 driver + FAST-LIO + TARE + FAR + SCAN-Planner
 
-TARE Planner 大范围自主探索，自动在未知室内环境覆盖建图。
+完整的 MID360 三维建图/自主探索流程。默认使用 `livox_ros_driver2` 实机驱动，先等 `/odom` 就绪，再启动 TARE（探索目标）→ FAR（全局可见图规划）→ goal bridge → SCAN-Planner（局部轨迹与 `/cmd_vel`）。TARE 输出重映射为 `/tare_waypoint` 给 FAR；FAR 的 `/way_point` 经桥接转成 `/tare_scan/goal`。FAR 自带 VFH 控制器不启动，`/cmd_vel` 只由 `closed_loop_controller_car` 发布。
 
 ```bash
-./scripts/2dslam/exploration_tare_mid360_sim.sh
+# 实机 MID360（默认）
+./scripts/3dslam/mapping_mid360_sim.sh
+
+# 无硬件时用 Gazebo 验证同一套规划链路
+./scripts/3dslam/mapping_mid360_sim.sh sim:=true gazebo_gui:=false rviz:=false
+./scripts/3dslam/mapping_mid360_sim.sh --dry-run
+./scripts/3dslam/mapping_mid360_sim.sh --stop
 ```
 
-启动约 15 秒后自动触发探索。
+实机前置：MID360 的网络配置、`gld_robot_description` 中的安装外参；详细参数点和流程图见 [`scripts/README.md`](scripts/README.md#33-mapping_mid360_simsh--mid360-driver--fast-lio--tare--far--scan-planner)。
 
 ### 9.2 `2dslam/exploration_far_mid360_sim.sh` — FAR Planner 自主探索
 

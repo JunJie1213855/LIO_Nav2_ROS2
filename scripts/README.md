@@ -4,14 +4,15 @@
 
 ```text
 scripts/
-├── 2dslam/      14 个：2D 建图、导航、探索、2D bag
-├── 3dslam/       2 个：三维点云 SCAN-Planner / GroundSeg 流程
+├── 2dslam/      13 个：2D 建图、导航、探索、2D bag
+├── 3dslam/       3 个：三维建图/探索全链路、SCAN-Planner、GroundSeg
 ├── helper/       8 个：清理、bag 助手、地图/点云/TF 工具
 ├── build/        2 个：编译脚本
 └── roboairy/     7 个：RoboSense Airy 数据集/rosbag 流程
 ```
 
-> 本文档按实际脚本内容编写；其中 14 个 `*_sim.sh` 仿真脚本都附有对应的 Mermaid 数据流程图。
+> 本文档按实际脚本内容编写；14 个以 `*_sim.sh` 结尾的脚本都附有对应的 Mermaid 数据流程图。
+> 其中 `3dslam/mapping_mid360_sim.sh` 默认使用 MID360 实机 driver，可用 `sim:=true` 切换 Gazebo 联调。
 > 运行环境：WSL2 Ubuntu 22.04 + ROS 2 Humble，工作空间 `/home/ros/rosws/LIO_Nav2_ROS2`。
 
 ## 目录
@@ -66,12 +67,13 @@ bash scripts/<分类>/<脚本名>.sh [参数...]
 - MID360 仿真：Gazebo/`get_urdf`（默认 `simple_car`）→ `/livox/lidar`（3D `PointCloud2`）+ `/livox/imu`。
 - 统一的二维栅格地图 topic：`/map`；供 HGVD 的阈值归一化地图：`/map_hgvd`（仅 Cartographer 原始概率值链路需要）。
 - 保存地图：`save_map.sh`（当前 `/map`）；保存 FAST-LIO 点云：`save_pcd.sh`（需 FAST-LIO 正在运行）。
+- Cartographer 的 7 个工作空间 Lua 配置统一在 `src/tools/cartographer_bag_tools/config/`；旧名 launch (`nav2_planner_bringup/launch/cartographer_*_launch.py`) 已改为从该包安装的 `config/` 读取。
 
 ---
 
 ## 2. scripts/2dslam
 
-本目录的 14 个脚本：12 个 Gazebo 仿真 + 2 个 2D LiDAR bag 回放。  
+本目录的 13 个脚本：11 个 Gazebo 仿真 + 2 个 2D LiDAR bag 回放。  
 `2dlidar` 脚本是直接二维建图；带 `mid360` 的脚本是三维雷达切层投影成二维。
 
 ### 2.1 `mapping_carto_2dlidar_sim.sh` — 2D 单线雷达 Cartographer 建图
@@ -409,37 +411,7 @@ flowchart LR
     VFH -->|/cmd_vel| G
 ```
 
-### 2.11 `exploration_tare_mid360_sim.sh` — MID360 + FAST-LIO + TARE 自主探索
-
-**功能**：Gazebo + FAST-LIO + TARE Planner 自主探索。默认用 SCAN-Planner 作为局部规划/小车控制；可用环境变量切换为 TARE 的 waypoint 局部规划。
-
-**用法**：
-
-```bash
-bash scripts/2dslam/exploration_tare_mid360_sim.sh
-GAZEBO_GUI=false bash scripts/2dslam/exploration_tare_mid360_sim.sh
-LOCAL_PLANNER=waypoint bash scripts/2dslam/exploration_tare_mid360_sim.sh
-LIDAR_HORIZONTAL_SAMPLES=360 LIDAR_VERTICAL_SAMPLES=50 bash scripts/2dslam/exploration_tare_mid360_sim.sh
-```
-
-**环境变量**：`LOCAL_PLANNER=scan`（默认，`scan_planner_car_lio_launch.py`）或 `waypoint`（`tare_planner_lio_launch.py`）；`GAZEBO_GUI=true` 默认；`LIDAR_HORIZONTAL_SAMPLES=180`、`LIDAR_VERTICAL_SAMPLES=32` 默认（轻量 5760 点/帧；360/50 恢复原始密度）。脚本等待约 15 秒后开始探索。
-
-**tmux 会话**：`tare`。停止用统一清理脚本。
-
-**流程图**：
-
-```mermaid
-flowchart LR
-    G["Gazebo simple_car + MID360<br/>180×32 轻量扫描"] --> FL["FAST-LIO"]
-    FL --> IF["lio_interface"] --> SS["sensor_scan_generation"]
-    SS --> TARE["TARE Planner<br/>tare_scan_lio_launch.py<br/>或 tare_planner_lio_launch.py"]
-    TARE -->|/way_point| LOCAL["SCAN-Planner（默认）<br/>或 waypoint follower"]
-    LOCAL -->|/cmd_vel| G
-    TARE --> RV["RViz tare_planner_ground.rviz"]
-    SS --> TARE
-```
-
-### 2.12 `exploration_hgvd_2dlidar_sim.sh` — 2D 单线雷达 + RF2O/SRF + slam_toolbox + HGVD 探索
+### 2.11 `exploration_hgvd_2dlidar_sim.sh` — 2D 单线雷达 + RF2O/SRF + slam_toolbox + HGVD 探索
 
 **功能**：前台直接 `exec ros2 launch nav2_planner_bringup exploration_2d_launch.py`，不创建 tmux 会话。`estimator` 可选 `srf`（默认）或 `rf2o`；自动启动 Gazebo 2D 小车、激光里程计、slam_toolbox、Nav2 与 HGVD Explorer。
 
@@ -474,7 +446,7 @@ flowchart LR
     NAV --> CMD["/cmd_vel_nav → velocity_smoother → /cmd_vel"] --> G
 ```
 
-### 2.13 2D LiDAR bag 回放
+### 2.12 2D LiDAR bag 回放
 
 这两个脚本都是 **2dlidar 直接 2D 建图**，不启动 Gazebo；`--stop` 只关闭自己的 tmux 会话，`-h/--help` 打印帮助，`--dry-run` 只打印命令。bag 默认位于 `/mnt/d/dataset/SLAM/cartographer`，可传 bag 名或绝对路径。
 
@@ -513,7 +485,7 @@ bash scripts/2dslam/mapping_rf2o_2dlidar_bag.sh --stop
 
 ## 3. scripts/3dslam
 
-这两个是 **3D 点云用于导航/局部规划**的流程，均使用自选 LIO + SCAN-Planner；也都需要 MID360 3D 点云，但不是 Cartographer 2D 建图。`0=FAST-LIO（默认）、1=Point-LIO、2=Super-LIO`。
+这三个是 **3D 建图、探索与导航**流程。`mapping_mid360_sim.sh` 是 driver/Gazebo + FAST-LIO + TARE + FAR + SCAN-Planner 的完整链路（默认实机驱动，`sim:=true` 切 Gazebo）；`nav2_scan_mid360_sim.sh` / `nav2_scan_seg_mid360_sim.sh` 是 Gazebo 仿真 + 自选 LIO + SCAN-Planner（`0=FAST-LIO（默认）、1=Point-LIO、2=Super-LIO`）。都不是 Cartographer 2D 建图。
 
 ### 3.1 `nav2_scan_mid360_sim.sh` — MID360 + LIO + SCAN-Planner
 
@@ -572,6 +544,67 @@ flowchart LR
     SCAN --> RV["SP-RViz<br/>2D Goal Pose"]
     GS --> RV
 ```
+
+---
+
+### 3.3 `mapping_mid360_sim.sh` — MID360 driver + FAST-LIO + TARE + FAR + SCAN-Planner
+
+**功能**：完整的 MID360 三维建图/自主探索链路。默认使用 **livox_ros_driver2 硬件驱动**（MID360 实机），也可传 `sim:=true` 切到 Gazebo 验证同一套规划栈。
+
+```text
+livox_ros_driver2 (MID360 PointCloud2 + IMU)
+  -> FAST-LIO -> lio_interface -> sensor_scan_generation (/odom + TF)
+  -> TARE Planner（前沿探索，输出 /way_point，脚本重映射为 /tare_waypoint）
+  -> FAR Planner（world_frame:=odom，/goal_point:=/tare_waypoint，输出 /way_point）
+  -> tare_scan_goal_bridge（/way_point -> /tare_scan/goal）
+  -> SCAN-Planner（局部轨迹 + closed_loop_controller_car）-> /cmd_vel
+```
+
+**实机用法**（默认）：
+
+```bash
+bash scripts/3dslam/mapping_mid360_sim.sh
+bash scripts/3dslam/mapping_mid360_sim.sh rviz:=false
+bash scripts/3dslam/mapping_mid360_sim.sh --dry-run
+bash scripts/3dslam/mapping_mid360_sim.sh --stop
+```
+
+**Gazebo 联调**（无 MID360 硬件时）：
+
+```bash
+bash scripts/3dslam/mapping_mid360_sim.sh sim:=true gazebo_gui:=false rviz:=false
+```
+
+**实现与参数要点**：
+
+- 实机启动 `gld_robot_description_launch.py` 提供 `base_footprint→chassis→livox_frame` 静态 TF（实机外参需按 `gld_robot_description` README 标定）；同时启动 `livox_ros_driver2 fast_lio_msg_MID360_launch.py`（PointCloud2，和 FAST-LIO `mid360.yaml` 匹配）。
+- 先等待 `/odom` 收到首条消息，再启动 TARE / FAR / GoalBridge / SCAN，避免 TARE 在 `/clock` 尚未就绪时以 `Start time is zero` 退出。
+- TARE 只启动 `tare_planner_node`，不启动它自带的 goal bridge/waypoint follower；TARE 的 `/way_point` 重映射为 `/tare_waypoint` 给 FAR。FAR 使用 `far_planner` 节点名加载 `lio_sim.yaml`，并通过 `world_frame:=odom` 统一到 odom 系。
+- `far_planner_lio.launch.py` 自带的 VFH 局部控制器不启动；**`/cmd_vel` 仅由 `closed_loop_controller_car` 发布**。
+- 参数：`sim:=false|true`（默认 false）、`gazebo_gui:=true|false`（仅 sim）、`rviz:=true|false`（默认 true，显示 TARE RViz 配置）、`--dry-run`、`--stop`。环境变量：`TARE_CONFIG`、`FAR_CONFIG` 可覆盖默认 YAML；`STARTUP_TIMEOUT` 默认 90 秒。
+- tmux 会话：`mid360_3d`。停止用 `--stop` 或 `bash scripts/helper/kill_all.sh`。
+
+**流程图**（默认硬件 driver，`sim:=true` 时把最左侧 driver 换成 Gazebo 即可）：
+
+```mermaid
+flowchart LR
+    D["livox_ros_driver2<br/>sim:=true 时换为 Gazebo"] --> FL["FAST-LIO"]
+    RT["gld_robot_description<br/>base_footprint→livox_frame"] -.-> IF["lio_interface"]
+    RT -.-> SS["sensor_scan_generation<br/>/odom + TF"]
+    FL --> IF --> SS
+    SS --> TARE["TARE Planner<br/>tare_planner_node"]
+    SS --> TER["terrain_cloud_generator"]
+    SS --> SCAN["SCAN-Planner<br/>scan_planner_car_lio_launch.py"]
+    SS --> FAR["FAR Planner<br/>world_frame:=odom"]
+    TER --> FAR
+    TARE -->|/tare_waypoint| FAR
+    FAR -->|/way_point| BR["tare_scan_goal_bridge"]
+    BR -->|/tare_scan/goal| SCAN
+    SCAN -->|/planning/bspline| CTRL["closed_loop_controller_car"]
+    CTRL -->|/cmd_vel| BASE["机器人底盘<br/>sim:=true 时为 Gazebo"]
+```
+
+> FAR 的 VFH 局部控制器不启动；TARE 的探索目标是 FAR 的全局目标，SCAN 的轨迹规划目标来自 FAR 的 `/way_point`。
 
 ---
 
@@ -708,8 +741,8 @@ bash scripts/build/build_dddmr_humble.bash
 
 | 目录 | 脚本数 | 说明 |
 |---|---:|---|
-| `scripts/2dslam/` | 14 | 12 个仿真（含 5 个 mapping、4 个 nav2、3 个 exploration）+ 2 个 2D bag |
-| `scripts/3dslam/` | 2 | 2 个 MID360 3D SCAN-Planner 仿真 |
+| `scripts/2dslam/` | 13 | 11 个仿真（含 5 个 mapping、4 个 nav2、2 个 exploration）+ 2 个 2D bag |
+| `scripts/3dslam/` | 3 | 1 个 MID360 完整 driver/LIO/TARE/FAR/SCAN 链路 + 2 个 3D SCAN-Planner 仿真 |
 | `scripts/helper/` | 8 | 通用清理、bag 助手、地图/PCD/TF/PGM 工具 |
 | `scripts/build/` | 2 | 编译 |
 | `scripts/roboairy/` | 7 | Airy 数据集建图/导航/探索 |

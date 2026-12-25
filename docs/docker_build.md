@@ -132,7 +132,7 @@ FAST-LIO → /Odometry → lio_interface (TF 桥接)
 ```
 
 Cartographer 配置文件：
-- `src/bringup/nav2_planner_bringup/config/cartographer_mapping.lua` — 建图模式参数
+- `src/tools/cartographer_bag_tools/config/cartographer_mapping.lua` — 建图模式参数
 - `src/bringup/nav2_planner_bringup/launch/cartographer_mapping_launch.py` — 启动文件
 - `src/bringup/nav2_planner_bringup/rviz/cartographer_mapping.rviz` — RViz 可视化配置
 
@@ -227,7 +227,7 @@ Cartographer: Cartographer 纯定位 (加载 .pbstream) ──→ map→odom TF 
 4. 用 **"Nav2 Goal"** 工具发送导航目标
 
 配置文件：
-- `src/bringup/nav2_planner_bringup/config/cartographer_localization.lua` — 纯定位模式参数
+- `src/tools/cartographer_bag_tools/config/cartographer_localization.lua` — 纯定位模式参数
   - `TRAJECTORY_BUILDER.pure_localization = true` — 不建图，只匹配
   - 搜索窗口比建图模式更大（`linear_search_window = 0.2`），提升鲁棒性
 - `src/bringup/nav2_planner_bringup/launch/cartographer_localization_launch.py` — 启动文件
