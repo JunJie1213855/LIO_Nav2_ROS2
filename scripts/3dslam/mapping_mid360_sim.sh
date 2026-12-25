@@ -40,7 +40,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WS="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 SESSION="${SESSION:-mid360_3d}"
 
-SIM=false
+SIM=true
 GAZEBO_GUI=false
 RVIZ=true
 DRY_RUN=false
