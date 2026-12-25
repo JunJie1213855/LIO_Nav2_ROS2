@@ -33,14 +33,14 @@ HGVD 的探索目标原来必须等 NavigateToPose 完整结束，包括终点�
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr
 ```
 
 默认启动 Gazebo / RF2O / ScanTF / slam_toolbox / Nav2 / velocity_smoother / HGVD / RViz，无需设置 Nav2 Goal Pose。
 
 查看：`tmux attach -t mapping_rf2o`，切到 HGVD 窗口。日志出现 `HGVD goal finalized: reached` 后应继续出现 `Navigating to HGVD viewpoint`；无进展则出现 `no distance progress` 和 `finalized: no progress`。
 
-停止：`bash scripts/kill_all.sh -f`。
+停止：`bash scripts/helper/kill_all.sh -f`。
 
 额外将 get_urdf 的生成服务等待超时从 30 s 延长为 120 s，避免外部大世界加载较慢时生成小车失败。
 
@@ -54,14 +54,14 @@ office_cpr 世界，Gazebo 从 (0,0,0.10) 启动。全程未发送手动 Nav2 Go
 
 ## 无探索点自动返回 home
 
-标准参数、mapping_rf2o_sim.sh 及 2D 探索组合 launch 默认启用 return_to_start。home 为当前进程启动后、地图和 TF 有效且规划起点无需借用附近空闲格时，记录的第一个机器人 map 位姿（包含朝向），不是硬编码的地图 (0,0)。启动日志会输出 Recorded home pose。
+标准参数、2dslam/mapping_rf2o_2dlidar_sim.sh 及 2D 探索组合 launch 默认启用 return_to_start。home 为当前进程启动后、地图和 TF 有效且规划起点无需借用附近空闲格时，记录的第一个机器人 map 位姿（包含朝向），不是硬编码的地图 (0,0)。启动日志会输出 Recorded home pose。
 
 无活跃目标且没有符合过滤条件的可达探索点时，切换为返航并由 Nav2 导航到 home。即使候选点只是被临时排除，也会按此策略立即返航。返航成功后停止探索；失败冷却后重试，最多三次。地图/TF 尚未就绪或 home 不可达时等待，保留碰撞检查。
 
 ```bash
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr
 # 本次不返航时可显式关闭：
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr return_to_start:=false
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr return_to_start:=false
 ```
 
 新增 explorer_return_home_test 模拟探索后候选耗尽，验证目标为原始 home、首次返航失败后仍返回相同 home，以及成功后不再派发目标。

@@ -1,4 +1,4 @@
-"""组合入口：只包含各功能包 launch；分窗口方式见 scripts/mapping_rf2o_sim.sh。"""
+"""组合入口：只包含各功能包 launch；分窗口方式见 scripts/2dslam/mapping_rf2o_2dlidar_sim.sh。"""
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription

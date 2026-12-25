@@ -1,6 +1,8 @@
-# Cartographer 仿真建图 — `mapping_carto_sim.sh`
+# Cartographer 仿真建图 — `2dslam/mapping_carto_2dlidar_sim.sh`
 
-对应 `mapping_rf2o_sim.sh` 的 Cartographer 版本：在 WSL2 Ubuntu 22.04 / ROS 2 Humble 中，
+> 传感器标识 `2dlidar`：二维单线激光雷达直接二维建图（`/scan_raw` LaserScan + `/imu` + `/odom_sim`），不做 3D 点云切层投影。MID360 三维雷达版本请用 `2dslam/mapping_carto_mid360_sim.sh`。
+
+对应 `2dslam/mapping_rf2o_2dlidar_sim.sh` 的 Cartographer 版本：在 WSL2 Ubuntu 22.04 / ROS 2 Humble 中，
 用 **Gazebo + Cartographer 2D**（不再用 RF2O / slam_toolbox / 回波适配器）完成在线建图，
 并保留原脚本的 Nav2 + HGVD 自主探索和 RViz 可视化。
 
@@ -52,7 +54,7 @@ WSL `/home/ros/rosws/LIO_Nav2_ROS2` 内：
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/mapping_carto_sim.sh` | 主脚本：tmux 编排 Gazebo/Cartographer/ScanTF/Nav2/HGVD/两个 RViz 窗口；`--stop` 与 RF2O 仿真版一样调用 `kill_all.sh` |
+| `scripts/2dslam/mapping_carto_2dlidar_sim.sh` | 主脚本：tmux 编排 Gazebo/Cartographer/ScanTF/Nav2/HGVD/两个 RViz 窗口；`--stop` 与 RF2O 仿真版一样调用 `helper/kill_all.sh` |
 | `src/tools/cartographer_bag_tools/config/cartographer_sim_2d.lua` | 仿真的 Cartographer 2D 配置（LaserScan + IMU + /odom_sim，2D 子图/回环检测参数） |
 | `src/tools/cartographer_bag_tools/launch/cartographer_sim_launch.py` | 启动 `cartographer_node`、`cartographer_occupancy_grid_node`、`occupancy_grid_threshold_node`、`tf_to_odom.py` |
 | `src/tools/cartographer_bag_tools/scripts/occupancy_grid_threshold.py` | 仅给 HGVD 的概率地图归一化节点（`/map` → `/map_hgvd`） |
@@ -66,18 +68,18 @@ source /opt/ros/humble/setup.bash
 colcon build --packages-select cartographer_bag_tools
 source install/setup.bash
 ```
-原有 `mapping_rf2o_sim.sh`、RF2O、slam_toolbox、scan_tf_gate、Nav2、HGVD 源码及参数均未改动。
+原有 `2dslam/mapping_rf2o_2dlidar_sim.sh`、RF2O、slam_toolbox、scan_tf_gate、Nav2、HGVD 源码及参数均未改动。
 
 ## 3. 用法
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/mapping_carto_sim.sh          # 等价的 gazebo_gui:=false rviz:=true hgvd:=true navigation_enabled:=true
+bash scripts/2dslam/mapping_carto_2dlidar_sim.sh          # 等价的 gazebo_gui:=false rviz:=true hgvd:=true navigation_enabled:=true
 tmux attach -t mapping_carto_sim           # Ctrl-b n/p 切换窗口；Ctrl-b d 脱离
-bash scripts/mapping_carto_sim.sh --stop   # 与 mapping_rf2o_sim.sh --stop 完全一致：调用 kill_all.sh
+bash scripts/2dslam/mapping_carto_2dlidar_sim.sh --stop   # 与 2dslam/mapping_rf2o_2dlidar_sim.sh --stop 完全一致：调用 helper/kill_all.sh
 ```
 
-与 `mapping_rf2o_sim.sh` 相同的参数（`key:=value`）：
+与 `2dslam/mapping_rf2o_2dlidar_sim.sh` 相同的参数（`key:=value`）：
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
@@ -94,7 +96,7 @@ bash scripts/mapping_carto_sim.sh --stop   # 与 mapping_rf2o_sim.sh --stop 完�
 | `--dry-run` | — | 只打印各窗口将执行的命令 |
 
 只需纯建图、不探索时可设 `hgvd:=false navigation_enabled:=false`；无显示环境可加 `rviz:=false`。
-脚本只做启动编排，没有自动保存（与 `mapping_rf2o_sim.sh` 一样是常驻在线建图）。
+脚本只做启动编排，没有自动保存（与 `2dslam/mapping_rf2o_2dlidar_sim.sh` 一样是常驻在线建图）。
 需要保存当前仿真轨迹时可参考：
 
 ```bash
@@ -109,12 +111,12 @@ ros2 service call /write_state cartographer_ros_msgs/srv/WriteState \
 ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
   -pbstream_filename "$D/map.pbstream" -map_filestem "$D/map" -resolution 0.05
 sed -i 's|^image:.*|image: map.pgm|' "$D/map.yaml"
-bash scripts/mapping_carto_sim.sh --stop
+bash scripts/2dslam/mapping_carto_2dlidar_sim.sh --stop
 ```
 
 `/finish_trajectory` 之后 Cartographer 停止更新地图/TF；如果 Nav2/HGVD 仍在运行，controller_server
 会打印 `Transform data too old when converting from map to odom`，这是停止轨迹后的预期日志。
-保存完成后再 `--stop` 即可（`kill_all.sh` 是强制清理，不能指望它触发写状态）。
+保存完成后再 `--stop` 即可（`helper/kill_all.sh` 是强制清理，不能指望它触发写状态）。
 
 ## 4. 实际联调验证（2026-12-25，WSL2）
 

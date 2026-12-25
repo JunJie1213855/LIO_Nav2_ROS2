@@ -62,13 +62,13 @@ recovery_cooldown_s: 30.0
 cd /home/ros/rosws/LIO_Nav2_ROS2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr
 ```
 
-直接复现原柱边起点（每次运行前先用 `bash scripts/kill_all.sh` 停止上一轮）：
+直接复现原柱边起点（每次运行前先用 `bash scripts/helper/kill_all.sh` 停止上一轮）：
 
 ```bash
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr \
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr \
   spawn_x:=8.29563 spawn_y:=4.05808 spawn_yaw:=1.88144
 ```
 

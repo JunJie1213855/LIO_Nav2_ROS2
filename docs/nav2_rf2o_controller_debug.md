@@ -50,10 +50,10 @@ cd /home/ros/rosws/LIO_Nav2_ROS2
 source /opt/ros/humble/setup.bash
 colcon build --packages-select nav2_planner_bringup hgvd_exploration
 source install/setup.bash
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr
 ```
 
-停止使用 `bash scripts/kill_all.sh`。重新采集时，在已 source 的另一个终端：
+停止使用 `bash scripts/helper/kill_all.sh`。重新采集时，在已 source 的另一个终端：
 
 ```bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp

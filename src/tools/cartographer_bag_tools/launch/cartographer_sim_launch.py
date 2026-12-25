@@ -1,7 +1,7 @@
 """Cartographer 2D for the get_urdf diff_robot_2d_laser_odom Gazebo simulation.
 
 This launch is the pure-Cartographer replacement for the RF2O + ScanTF + slam_toolbox
-stack in scripts/mapping_rf2o_sim.sh:
+stack in scripts/2dslam/mapping_rf2o_2dlidar_sim.sh:
 
   Gazebo /scan_raw (LaserScan, frame laser) -> cartographer_node (remap scan)
   Gazebo /imu (Imu, frame base_footprint/base_link) -> cartographer_node (remap imu)

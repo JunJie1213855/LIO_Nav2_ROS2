@@ -2,7 +2,7 @@
 
 > 使用 Docker（`osrf/ros:humble-desktop-full` 基础镜像）编译和运行本工作空间。
 > 环境：Ubuntu 22.04 宿主机（12 核 / 16G 内存），Docker 29.x，工作空间挂载到容器 `/ws`。
-> 相关文件：仓库根目录 `Dockerfile`、`.dockerignore`、`scripts/build.sh`。
+> 相关文件：仓库根目录 `Dockerfile`、`.dockerignore`、`scripts/build/build.sh`。
 
 ---
 
@@ -94,7 +94,7 @@ docker run -d --name lio_nav2 \
 #### 3.2.1 SLAM Toolbox 建图（原有方案）
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_docker.sh   # 启动全部节点
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_mid360_sim.sh   # 启动全部节点
 docker exec -it lio_nav2 tmux attach -t mapping_sim          # 查看输出
 docker exec lio_nav2 tmux kill-session -t mapping_sim        # 停止
 ```
@@ -109,7 +109,7 @@ Cartographer 相比 SLAM Toolbox 的优势：
 - 发布 `/map`（OccupancyGrid）+ `map→odom` TF，与 Nav2 无缝对接
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh   # 启动全部节点
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_carto_mid360_sim.sh   # 启动全部节点
 docker exec -it lio_nav2 tmux attach -t mapping_carto              # 查看输出
 docker exec lio_nav2 tmux kill-session -t mapping_carto            # 停止
 ```
@@ -187,7 +187,7 @@ docker exec lio_nav2 bash -c "
 #### 3.3.1 SLAM Toolbox + KISS-Matcher 导航（原有方案）
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh      # 启动全部节点
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_mid360_sim.sh      # 启动全部节点
 docker exec -it lio_nav2 tmux attach -t nav2_sim              # 查看输出
 docker exec lio_nav2 tmux kill-session -t nav2_sim            # 停止
 ```
@@ -202,7 +202,7 @@ Cartographer 纯定位模式加载已建好的 `.pbstream` 地图，实时匹配
 **前提**：已完成 Cartographer 建图并保存了 `.pbstream` 和 `.pgm` 文件。
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_carto_docker.sh   # 启动全部节点
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_carto_mid360_sim.sh   # 启动全部节点
 docker exec -it lio_nav2 tmux attach -t nav2_carto               # 查看输出
 docker exec lio_nav2 tmux kill-session -t nav2_carto             # 停止
 ```
@@ -217,7 +217,7 @@ Cartographer: Cartographer 纯定位 (加载 .pbstream) ──→ map→odom TF 
 ```
 
 > **注意**：`map→odom` TF 同一时间只能有一个发布者。用了 Cartographer 纯定位就不需要 KISS-Matcher。
-> `nav2_sim_carto_docker.sh` 中没有 KISS-Matcher 窗口。
+> `2dslam/nav2_carto_mid360_sim.sh` 中没有 KISS-Matcher 窗口。
 
 **使用步骤**：
 
@@ -313,12 +313,12 @@ sudo chown -R $USER:$USER build install log
 
 | 脚本 | tmux 会话 | 模式 | 说明 |
 |------|-----------|------|------|
-| `mapping_sim_docker.sh` | `mapping_sim` | SLAM Toolbox 建图 | 原有方案 |
-| **`mapping_sim_carto_docker.sh`** | **`mapping_carto`** | **Cartographer 建图** | **新增，推荐** |
+| `2dslam/mapping_mid360_sim.sh` | `mapping_sim` | SLAM Toolbox 建图 | 原有方案 |
+| **`2dslam/mapping_carto_mid360_sim.sh`** | **`mapping_carto`** | **Cartographer 建图** | **新增，推荐** |
 | `mapping_sim_superlio_docker.sh` | — | Super-LIO 建图 | Super-LIO 里程计 |
 | `octomap_sim_docker.sh` | `octomap_sim` | OctoMap 3D 建图 | 八叉树地图 |
-| `nav2_sim_docker.sh` | `nav2_sim` | KISS-Matcher + Nav2 | 原有导航方案 |
-| **`nav2_sim_carto_docker.sh`** | **`nav2_carto`** | **Cartographer 纯定位 + Nav2** | **新增** |
+| `2dslam/nav2_mid360_sim.sh` | `nav2_sim` | KISS-Matcher + Nav2 | 原有导航方案 |
+| **`2dslam/nav2_carto_mid360_sim.sh`** | **`nav2_carto`** | **Cartographer 纯定位 + Nav2** | **新增** |
 | `docker_shutdown.sh` | — | 关闭/清理 | 杀掉所有 tmux 会话 + ROS 节点 |
 
 ---
@@ -417,7 +417,7 @@ Docker BuildKit 缓存仍在时，`docker build -t lio_nav2:humble .` 全部层 
 ### Q8：`gnome-terminal` 和 X11 问题
 
 **现象**
-`mapping_sim.sh` 等脚本用 `gnome-terminal` 多窗口启动，容器内没有桌面环境。
+`2dslam/mapping_mid360_sim.sh` 等脚本用 `gnome-terminal` 多窗口启动，容器内没有桌面环境。
 
 **解决**
 - 使用容器版脚本（tmux 替代 gnome-terminal），见 [3.2 仿真建图](#32-仿真建图) 和 [3.3 仿真导航](#33-仿真导航)
@@ -459,7 +459,7 @@ Point-LIO 终端输出：
 
 **解决**
 
-推荐使用 **FAST-LIO** 作为仿真里程计（`mapping_sim_docker.sh` 已默认切回 FAST-LIO）：
+推荐使用 **FAST-LIO** 作为仿真里程计（`2dslam/mapping_mid360_sim.sh` 已默认切回 FAST-LIO）：
 
 ```bash
 # FAST-LIO 直接从 Gazebo 订阅 /livox/lidar (PointCloud2)，不需要 ign_sim_pointcloud_tool
@@ -506,7 +506,7 @@ Cartographer 节点正常运行，`/map` 话题有数据，但地图不随机器
 ### Q11：Cartographer 纯定位无法初始化
 
 **现象**
-`nav2_sim_carto_docker.sh` 启动后 Cartographer 终端显示找不到当前位置，不发布 `map→odom` TF。
+`2dslam/nav2_carto_mid360_sim.sh` 启动后 Cartographer 终端显示找不到当前位置，不发布 `map→odom` TF。
 
 **解决**
 1. 确认加载的 `.pbstream` 路径正确：

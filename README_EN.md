@@ -43,7 +43,7 @@ TF tree: **`map` &rarr; `odom` &rarr; `base_footprint` &rarr; `chassis` &rarr; `
 ```bash
 source /opt/ros/humble/setup.bash
 cd scripts
-./build.sh
+./build/build.sh
 ```
 
 The build script is equivalent to:
@@ -65,26 +65,26 @@ source install/setup.bash
 cd scripts
 
 # SLAM Toolbox
-./mapping_sim.sh
+./2dslam/mapping_mid360_sim.sh
 
 # Or Cartographer (with loop closure)
-./mapping_sim_carto.sh
+./2dslam/mapping_carto_mid360_sim.sh
 ```
 
 Save the maps:
 
 ```bash
-./save_map.sh       # 2D grid map → src/bringup/nav2_planner_bringup/map/
-./save_pcd.sh       # 3D point cloud → src/bringup/nav2_planner_bringup/pcd/ (for KISS-Matcher)
+./helper/save_map.sh       # 2D grid map → src/bringup/nav2_planner_bringup/map/
+./helper/save_pcd.sh       # 3D point cloud → src/bringup/nav2_planner_bringup/pcd/ (for KISS-Matcher)
 ```
 
 ### 3.2 Simulation Navigation
 
 ```bash
 cd scripts
-./nav2_sim.sh              # KISS-Matcher + Nav2
+./2dslam/nav2_mid360_sim.sh              # KISS-Matcher + Nav2
 # or
-./nav2_sim_carto.sh        # Cartographer localization + Nav2
+./2dslam/nav2_carto_mid360_sim.sh        # Cartographer localization + Nav2
 ```
 
 In RViz, use "2D Pose Estimate" to give an initial pose, then "Nav2 Goal" to send a target.
@@ -93,8 +93,8 @@ In RViz, use "2D Pose Estimate" to give an initial pose, then "Nav2 Goal" to sen
 
 ```bash
 cd scripts
-./robo_mapping_real.sh     # Mapping (FAST-LIO + SLAM Toolbox)
-./robo_nav2_real.sh        # Navigation (KISS-Matcher + Nav2)
+./roboairy/robo_mapping_airy_bag.sh     # Mapping (FAST-LIO + SLAM Toolbox)
+./roboairy/robo_nav2_airy_bag.sh        # Navigation (KISS-Matcher + Nav2)
 ```
 
 ### 3.4 Docker
@@ -104,7 +104,7 @@ Mount the Linux install prefix containing MIT-SPARK ROBIN at `/opt/relocalizatio
 ```bash
 docker build -t lio_nav2:humble .
 docker run -d --name lio_nav2 -v /path/to/linux/deps:/opt/relocalization-deps:ro ... lio_nav2:humble sleep infinity
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_carto_mid360_sim.sh
 ```
 
 ### 3.5 Global Relocalization
@@ -115,7 +115,7 @@ trigger global recovery. RViz "2D Pose Estimate" supplies a manual initial pose.
 
 Configure the PCD and frames in
 `src/localization/relocalization/config/relocalization.yaml`.
-The navigation scripts `scripts/nav2_sim.sh` and `scripts/robo_nav2.sh` start this node.
+The navigation scripts `scripts/2dslam/nav2_mid360_sim.sh` and `scripts/roboairy/robo_nav2_airy_bag.sh` start this node.
 To start it independently after loading the workspace, run the following.
 
 ```bash
@@ -258,7 +258,7 @@ killall -9 gzserver gzclient
 
 **LIO odometry diverges** - Check whether the IMU and LiDAR topics have data (`ros2 topic echo`), confirm that `lidar_type` matches the sensor, and check the `use_sim_time` setting.
 
-**TF disconnected / costmap is empty** - Enter `scripts/` and use `./show_tf_tree.sh` to inspect the TF tree, confirm `/scan` is being published, and check whether the target frame in `pointcloud_to_laserscan` matches the LiDAR frame.
+**TF disconnected / costmap is empty** - Enter `scripts/` and use `./helper/show_tf_tree.sh` to inspect the TF tree, confirm `/scan` is being published, and check whether the target frame in `pointcloud_to_laserscan` matches the LiDAR frame.
 
 **Relocalization fails** - Confirm that the PCD file exists and is not empty. Provide an approximate initial pose in RViz with "2D Pose Estimate", and inspect the initialization log.
 
@@ -273,7 +273,7 @@ killall -9 gzserver gzclient
 ```bash
 rm -rf build/ install/ log/
 cd scripts
-./build.sh
+./build/build.sh
 ```
 
 ## 8. Acknowledgements

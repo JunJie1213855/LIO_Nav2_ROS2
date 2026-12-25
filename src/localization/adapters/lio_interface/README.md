@@ -361,4 +361,4 @@ FAST-LIO 输出的 `child_frame_id` 是 `"body"`（IMU 本体），但本节点�
 | ① | `lio_interface` | camera_init → odom 坐标系对齐 |
 | ② | `sensor_scan_generation` | odom → base_footprint 换算 + 发布 `/odom` 话题和 TF |
 
-两者必须同时运行，顺序不能乱。`mapping_sim.sh` / `nav2_sim.sh` 中它们按正确的顺序启动。
+两者必须同时运行，顺序不能乱。`2dslam/mapping_mid360_sim.sh` / `2dslam/nav2_mid360_sim.sh` 中它们按正确的顺序启动。

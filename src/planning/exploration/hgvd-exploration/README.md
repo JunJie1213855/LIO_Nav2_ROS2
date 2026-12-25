@@ -22,7 +22,7 @@ source install/local_setup.bash
 ros2 launch hgvd_exploration explore.launch.py use_sim_time:=true rviz:=true
 ```
 
-`mapping_sim_hgvd.sh` 会读取本包的 [`config/hgvd_lio_sim.yaml`](config/hgvd_lio_sim.yaml)。
+`2dslam/mapping_hgvd_mid360_sim.sh` 会读取本包的 [`config/hgvd_lio_sim.yaml`](config/hgvd_lio_sim.yaml)。
 修改文件后重启 HGVD 节点生效。脚本的第二个位置参数可临时覆盖最小未知区域格数。
 单独启动 HGVD 时，可用 `params_file:=文件路径` 加载配置，显式传入的参数优先于 YAML。
 
@@ -37,7 +37,7 @@ ros2 launch hgvd_exploration explore.launch.py use_sim_time:=true rviz:=true
 | `return_to_start` | `false` | 没有活跃目标且过滤后没有候选点时，立即尝试返回本轮记录的起点 |
 | `min_goal_distance_m` | `0.35` | 目标到机器人真实 TF 位姿的最小距离，单位为米 |
 | `min_unknown_region_cells` | `20` | 连通未知区域的最小栅格数，按上下左右四邻接计数。小于阈值的区域不生成探索目标，设为 `0` 关闭过滤 |
-| `obstacle_clearance_m` | `0.0` | HGVD 可通行格的中心到最近占用格中心的最小距离（米），用于滤掉窄缝前沿。`mapping_sim_hgvd.sh` 使用 `0.25` |
+| `obstacle_clearance_m` | `0.0` | HGVD 可通行格的中心到最近占用格中心的最小距离（米），用于滤掉窄缝前沿。`2dslam/mapping_hgvd_mid360_sim.sh` 使用 `0.25` |
 | `unknown_start_search_m` | `0.25` | 机器人所在格为未知时，搜索附近已知空闲规划锚点的半径，单位为米。设为 0 可关闭 |
 | `rviz` | `false` | 启动 HGVD 专用 RViz |
 | `visualize` | `true` | 发布拓扑和目标图层 |

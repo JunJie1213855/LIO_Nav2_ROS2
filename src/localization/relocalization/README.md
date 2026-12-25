@@ -23,14 +23,14 @@ From the workspace root, build and launch as follows.
 
 ```bash
 source /opt/ros/humble/setup.bash
-./scripts/build.sh --packages-up-to relocalization
+./scripts/build/build.sh --packages-up-to relocalization
 source install/setup.bash
 ros2 launch relocalization global_kiss_matcher_relocalization_launch.py
 ```
 
 The simulation entry loads `nav2_planner_bringup/pcd/test.pcd`. RoboSense playback uses `global_kiss_matcher_relocalization_launch_robo.py` and `pcd/robo_map.pcd`. Both entries currently use simulation time. Edit the PCD path, sensor frames and thresholds in the YAML profile under config before running with your data.
 
-The navigation scripts `scripts/nav2_sim.sh` and `scripts/robo_nav2.sh` start this package. Runtime executable is `global_relocalization_node`.
+The navigation scripts `scripts/2dslam/nav2_mid360_sim.sh` and `scripts/roboairy/robo_nav2_airy_bag.sh` start this package. Runtime executable is `global_relocalization_node`.
 
 small_gicp headers originate from [koide3/small_gicp at a8f2a42](https://github.com/koide3/small_gicp/tree/a8f2a42d4e022d5afd0b815ee2e2acb7dd479519). Their original MIT license is in `third_party/small_gicp/LICENSE`. KISS-Matcher's license is in `third_party/kiss-matcher/LICENSE`.
 

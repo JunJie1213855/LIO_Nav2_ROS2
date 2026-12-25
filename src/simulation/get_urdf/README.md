@@ -95,4 +95,4 @@ Gazebo 系统材质路径。它优先加载数据集模型，并补充本机已�
 这个 launch 负责仿真，不启动 RF2O、slam_toolbox、Nav2 或 HGVD；
 RF2O 仍负责发布 `odom -> base_footprint`，避免 Gazebo 重复发布里程计 TF。
 接入现有建图链路时，把脚本中的 Gazebo 窗口改为调用本 launch，其余算法窗口沿用。
-停止运行的完整链路仍使用 `bash scripts/kill_all.sh`。
+停止运行的完整链路仍使用 `bash scripts/helper/kill_all.sh`。

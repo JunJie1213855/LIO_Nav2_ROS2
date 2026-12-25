@@ -52,7 +52,7 @@ ros2 launch efficient_online_segmentation ground_separation.launch.py \
 当前 SCAN 集成入口：
 
 ```bash
-./scripts/nav2_scan_seg.sh 0
+./scripts/3dslam/nav2_scan_seg_mid360_sim.sh 0
 ```
 
 SCAN 与 Car 控制器使用 `/ground_seg/odom`；SCAN 使用 `/no_ground_cloud` 和

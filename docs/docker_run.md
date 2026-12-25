@@ -30,7 +30,7 @@ docker run -d --name lio_nav2 \
 
 | | 路线 A: SLAM Toolbox | 路线 B: Cartographer |
 |--|----------------------|----------------------|
-| 建图启动 | `mapping_sim_docker.sh` | `mapping_sim_carto_docker.sh` |
+| 建图启动 | `2dslam/mapping_mid360_sim.sh` | `2dslam/mapping_carto_mid360_sim.sh` |
 | tmux 会话 | `mapping_sim` | `mapping_carto` |
 | 地图格式 | `.pgm` + `.yaml` | `.pbstream` → 导出 `.pgm` + `.yaml` |
 | 导航配套 | KISS-Matcher 重定位 | Cartographer 纯定位 |
@@ -43,7 +43,7 @@ docker run -d --name lio_nav2 \
 **启动**
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_mid360_sim.sh
 ```
 
 tmux 窗口一览：
@@ -64,8 +64,8 @@ SLAM Toolbox 路线需要保存**两个文件**，分别来自不同节点：
 
 | 产物 | 来源 | 保存命令 | 用途 |
 |------|------|---------|------|
-| `.pgm` + `.yaml` | **SLAM Toolbox**（2D 栅格地图） | `save_map.sh` | Nav2 `map_server` 加载 |
-| `.pcd` | **FAST-LIO**（3D 点云地图） | `save_pcd.sh` | KISS-Matcher 重定位加载 |
+| `.pgm` + `.yaml` | **SLAM Toolbox**（2D 栅格地图） | `helper/save_map.sh` | Nav2 `map_server` 加载 |
+| `.pcd` | **FAST-LIO**（3D 点云地图） | `helper/save_pcd.sh` | KISS-Matcher 重定位加载 |
 
 > PCD 不是 SLAM Toolbox 生成的。FAST-LIO 内部用 ikd-Tree 持续累积去畸变点云，`/map_save` 服务把这份 3D 点云地图导出为 `.pcd`。KISS-Matcher 需要它来做 FPFH 3D 全局匹配。
 
@@ -73,12 +73,12 @@ SLAM Toolbox 路线需要保存**两个文件**，分别来自不同节点：
 # 步骤 1: 保存 2D 栅格地图 (.pgm + .yaml)
 docker exec lio_nav2 bash -c "
   source /opt/ros/humble/setup.bash && source install/setup.bash && \
-  /ws/scripts/save_map.sh"
+  /ws/scripts/helper/save_map.sh"
 
 # 步骤 2: 保存 3D 点云地图 (.pcd，FAST-LIO 累积的全局点云)
 docker exec lio_nav2 bash -c "
   source /opt/ros/humble/setup.bash && source install/setup.bash && \
-  /ws/scripts/save_pcd.sh"
+  /ws/scripts/helper/save_pcd.sh"
 ```
 
 
@@ -97,7 +97,7 @@ docker exec lio_nav2 tmux kill-session -t mapping_sim
 **启动**
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_carto_mid360_sim.sh
 ```
 
 tmux 窗口一览：
@@ -221,12 +221,12 @@ docker exec lio_nav2 tmux kill-session -t mapping_carto
 | `my_map.pgm` + `my_map.yaml` | `my_nav2_launch.py` 中的 `map_yaml_file` | 静态占据栅格地图 |
 | `dense_map.pcd` | `global_kiss_matcher_relocalization_launch.py` 中的 `prior_pcd_file` | 3D 稠密点云地图 |
 
-> 建图后需用 `scripts/save_pcd.sh` 保存 PCD 先验地图给 KISS-Matcher。
+> 建图后需用 `scripts/helper/save_pcd.sh` 保存 PCD 先验地图给 KISS-Matcher。
 
 **启动**
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_mid360_sim.sh
 ```
 
 tmux 窗口一览：
@@ -261,14 +261,14 @@ docker exec lio_nav2 tmux kill-session -t nav2_sim
 | 文件 | 配置位置 | 说明 |
 |------|---------|------|
 | `my_map.pgm` + `my_map.yaml` | `my_nav2_launch.py` 中的 `map_yaml_file` | 静态地图（从 .pbstream 导出） |
-| `map.pbstream` | `nav2_sim_carto_docker.sh` 中的 `load_state_filename` | Cartographer 纯定位加载 |
+| `map.pbstream` | `2dslam/nav2_carto_mid360_sim.sh` 中的 `load_state_filename` | Cartographer 纯定位加载 |
 
 > 确保 `my_nav2_launch.py` 中 `map_yaml_file` 指向 Cartographer 导出的 `.yaml` 文件。
 
 **启动**
 
 ```bash
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_carto_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_carto_mid360_sim.sh
 ```
 
 tmux 窗口一览：
@@ -339,13 +339,13 @@ docker run -d --name lio_nav2 --network host --ipc host --cpus 8 \
 
 # ═══ 建图 ═══
 # 路线 A: SLAM Toolbox
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_docker.sh        # 启动
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_mid360_sim.sh        # 启动
 docker exec -it lio_nav2 tmux attach -t mapping_sim               # 查看
 # ... 遥控小车建图 ...
 docker exec lio_nav2 tmux kill-session -t mapping_sim             # 停止
 
 # 路线 B: Cartographer
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_carto_docker.sh  # 启动
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_carto_mid360_sim.sh  # 启动
 docker exec -it lio_nav2 tmux attach -t mapping_carto             # 查看
 # ... 遥控小车建图，观察 RViz ...
 # 保存地图（完成建图后）:
@@ -360,12 +360,12 @@ docker exec lio_nav2 tmux kill-session -t mapping_carto             # 停止
 
 # ═══ 导航 ═══
 # 路线 A: KISS-Matcher（配 SLAM Toolbox）
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh           # 启动
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_mid360_sim.sh           # 启动
 docker exec -it lio_nav2 tmux attach -t nav2_sim                  # 查看
 # ... RViz "2D Pose Estimate" → "Nav2 Goal" ...
 
 # 路线 B: Cartographer 纯定位（配 Cartographer）
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_carto_docker.sh     # 启动
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_carto_mid360_sim.sh     # 启动
 docker exec -it lio_nav2 tmux attach -t nav2_carto                # 查看
 # ... RViz "2D Pose Estimate" → "Nav2 Goal" ...
 
@@ -377,10 +377,10 @@ docker exec -it lio_nav2 tmux attach -t nav2_carto                # 查看
 
 | 脚本 | 会话名 | 用途 | 里程计 | SLAM/定位 |
 |------|--------|------|--------|-----------|
-| `mapping_sim_docker.sh` | `mapping_sim` | 建图 | FAST-LIO | SLAM Toolbox |
-| `mapping_sim_carto_docker.sh` | `mapping_carto` | 建图 | FAST-LIO | Cartographer |
-| `nav2_sim_docker.sh` | `nav2_sim` | 导航 | FAST-LIO | KISS-Matcher |
-| `nav2_sim_carto_docker.sh` | `nav2_carto` | 导航 | FAST-LIO | Cartographer 纯定位 |
+| `2dslam/mapping_mid360_sim.sh` | `mapping_sim` | 建图 | FAST-LIO | SLAM Toolbox |
+| `2dslam/mapping_carto_mid360_sim.sh` | `mapping_carto` | 建图 | FAST-LIO | Cartographer |
+| `2dslam/nav2_mid360_sim.sh` | `nav2_sim` | 导航 | FAST-LIO | KISS-Matcher |
+| `2dslam/nav2_carto_mid360_sim.sh` | `nav2_carto` | 导航 | FAST-LIO | Cartographer 纯定位 |
 
 ### tmux 快捷键
 

@@ -43,7 +43,7 @@ Gazebo (indoor_2d.world 封闭室内场景)
 | `src/bringup/nav2_planner_bringup/config/cartographer_2d.lua` | Cartographer 2D 配置（use_odometry=true + use_imu_data=true） |
 | `src/bringup/nav2_planner_bringup/launch/cartographer_2d_launch.py` | cartographer_node + occupancy_grid_node |
 | `src/bringup/nav2_planner_bringup/launch/nav2_online_launch.py` | Nav2 在线导航（无 map_server/AMCL，复用 nav2_params.yaml） |
-| `scripts/nav2_2d_sim.sh` | 一键启动（tmux：Gazebo / Carto / Nav2 / RViz） |
+| `scripts/2dslam/nav2_carto_2dlidar_sim.sh` | 一键启动（tmux：Gazebo / Carto / Nav2 / RViz） |
 | `docs/nav2_2d_run.md` | 构建/运行/问题文档 |
 
 ### 修改

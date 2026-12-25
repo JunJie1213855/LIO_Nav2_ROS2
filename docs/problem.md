@@ -4,7 +4,7 @@
 
 > 记录从编译到仿真导航全流程遇到的问题、根因分析和修复方案。
 > 环境：Ubuntu 22.04 + ROS 2 Humble + Docker (`osrf/ros:humble-desktop-full`)。
-> 相关文件：`Dockerfile`、`scripts/build.sh`、`scripts/*_docker.sh`、`docs/docker_build.md`。
+> 相关文件：`Dockerfile`、`scripts/build/build.sh`、`scripts/*_docker.sh`、`docs/docker_build.md`。
 
 ---
 
@@ -39,7 +39,7 @@ Failed   <<< gld_robot_description [0.35s, exited with code 1]
 
 **原因**：KISS-Matcher 核心的 `USE_SYSTEM_TBB` 默认 OFF，又去 GitHub 下载。镜像 `make cppinstall` 已装好 oneTBB
 
-**解决**：`colcon build` 加 `-DUSE_SYSTEM_TBB=ON`，已写入 `scripts/build.sh`
+**解决**：`colcon build` 加 `-DUSE_SYSTEM_TBB=ON`，已写入 `scripts/build/build.sh`
 
 ---
 
@@ -95,7 +95,7 @@ Failed   <<< gld_robot_description [0.35s, exited with code 1]
 
 **原因**：容器无桌面环境
 
-**解决**：写 docker 版脚本（`mapping_sim_docker.sh` / `nav2_sim_docker.sh`），用 tmux 窗口替代 gnome-terminal
+**解决**：写 docker 版脚本（`2dslam/mapping_mid360_sim.sh` / `2dslam/nav2_mid360_sim.sh`），用 tmux 窗口替代 gnome-terminal
 
 ---
 
@@ -109,7 +109,7 @@ Failed   <<< gld_robot_description [0.35s, exited with code 1]
 
 **现象**：重跑多次脚本后 ROS 2 节点发现失效，`ros2 node list` 看不到实际进程
 
-**原因**：每次跑 `mapping_sim_docker.sh` 启动新 tmux 窗口和新节点但不先停旧的，进程累积。旧会话产生的子进程不被 PID 1 (`sleep infinity`) 回收 → 僵尸
+**原因**：每次跑 `2dslam/mapping_mid360_sim.sh` 启动新 tmux 窗口和新节点但不先停旧的，进程累积。旧会话产生的子进程不被 PID 1 (`sleep infinity`) 回收 → 僵尸
 
 **解决**：
 - 容器加 `docker run --init`（tini 作为 PID 1 自动回收）
@@ -131,7 +131,7 @@ Failed   <<< gld_robot_description [0.35s, exited with code 1]
 
 ---
 
-### P13：`save_pcd.sh` / `save_map.sh` 不工作
+### P13：`helper/save_pcd.sh` / `helper/save_map.sh` 不工作
 
 **现象**：找不到 PCD 文件
 
@@ -194,9 +194,9 @@ min_vel_x: 0.0        # 滑移转向不快倒车
 
 ### P17：PCD 文件只在 `src/` 不在 `install/`
 
-**原因**：`save_pcd.sh` 保存到 `src/`，但 KISS 重定位的 launch 用 `get_package_share_directory()` 找 `install/` 下的路径
+**原因**：`helper/save_pcd.sh` 保存到 `src/`，但 KISS 重定位的 launch 用 `get_package_share_directory()` 找 `install/` 下的路径
 
-**解决**：`save_pcd.sh` / `save_map.sh` 保存后自动 `ln -sf` 到 `install/` 目录
+**解决**：`helper/save_pcd.sh` / `helper/save_map.sh` 保存后自动 `ln -sf` 到 `install/` 目录
 
 ---
 
@@ -259,7 +259,7 @@ pt_corrected_b[2] = -pt_b[2]
 
 ### P21：Cartographer 精简建图无位姿输出 + 漂移（`published_frame` 设错）
 
-**现象**：`scripts/mapping_sim_carto_single.sh`（Gazebo + Cartographer 2D 纯 scan matching）运行后：
+**现象**：`scripts/2dslam/mapping_carto_mid360_sim_single.sh`（Gazebo + Cartographer 2D 纯 scan matching）运行后：
 - **无位姿输出**：`map→base_footprint` / `odom→base_footprint` TF 查不到，`/odom` 话题有发布者但 0 数据
 - 小车在 Gazebo 里开动，但地图/位姿从不跟随，表现为**漂移**
 - cartographer 日志每秒刷屏：
@@ -310,7 +310,7 @@ sensor_bridge.tf_bridge().LookupToTracking(time, trajectory_options_[...].publis
 
 **相关要点**：
 - `published_frame` 必须设为 TF 树中已存在的 link（tracking_frame 或其子 link），cartographer 会发布 `odom_frame→published_frame`
-- `scripts/mapping_sim_carto.sh` 用 `cartographer_mapping.lua` + FAST-LIO + sensor_scan_generation，有外部 `odom` 帧，`published_frame="odom"` 没问题，不受此 bug 影响
+- `scripts/2dslam/mapping_carto_mid360_sim.sh` 用 `cartographer_mapping.lua` + FAST-LIO + sensor_scan_generation，有外部 `odom` 帧，`published_frame="odom"` 没问题，不受此 bug 影响
 - 次要发现：`/livox/imu` 的 frame_id 是 `base_footprint`（与 tracking_frame 相同），cartographer 恰好要求 IMU 与 tracking frame 同位置，能正常工作；如需更规范可给 IMU 插件加 `<frame_name>livox_frame</frame_name>`
 
 ---
@@ -338,15 +338,15 @@ docker run -d --name lio_nav2 --init --network host --ipc host --cpus 8 \
   -v $PWD:/ws lio_nav2:humble-dev sleep infinity
 
 # ====== 仿真建图 ======
-docker exec -it lio_nav2 /ws/scripts/mapping_sim_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/mapping_mid360_sim.sh
 
 # ====== 保存地图 ======
-docker exec lio_nav2 bash -c "source /ws/install/setup.bash && /ws/scripts/save_map.sh"
-docker exec lio_nav2 bash -c "source /ws/install/setup.bash && /ws/scripts/save_pcd.sh"
+docker exec lio_nav2 bash -c "source /ws/install/setup.bash && /ws/scripts/helper/save_map.sh"
+docker exec lio_nav2 bash -c "source /ws/install/setup.bash && /ws/scripts/helper/save_pcd.sh"
 
 # ====== 仿真导航 ======
 docker exec lio_nav2 tmux kill-server 2>/dev/null    # 先停建图
-docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh
+docker exec -it lio_nav2 /ws/scripts/2dslam/nav2_mid360_sim.sh
 
 # ====== 关闭 ======
 ./scripts/docker_shutdown.sh          # 清理节点，容器保留
@@ -359,12 +359,12 @@ docker exec -it lio_nav2 /ws/scripts/nav2_sim_docker.sh
 | --- | --- |
 | `Dockerfile` | 新增，固化编译/运行依赖 |
 | `.dockerignore` | 新增，白名单模式缩小 build context |
-| `scripts/build.sh` | 加 `-DUSE_SYSTEM_TBB=ON`，注释说明 |
-| `scripts/mapping_sim_docker.sh` | 新增，tmux 版建图脚本 |
-| `scripts/nav2_sim_docker.sh` | 新增，tmux 版导航脚本 |
+| `scripts/build/build.sh` | 加 `-DUSE_SYSTEM_TBB=ON`，注释说明 |
+| `scripts/2dslam/mapping_mid360_sim.sh` | 新增，tmux 版建图脚本 |
+| `scripts/2dslam/nav2_mid360_sim.sh` | 新增，tmux 版导航脚本 |
 | `scripts/docker_shutdown.sh` | 新增，容器内节点/容器统一关闭 |
-| `scripts/save_pcd.sh` | 修节点名、source 路径、PCD 同步到 install |
-| `scripts/save_map.sh` | 修 source 路径、地图同步到 install |
+| `scripts/helper/save_pcd.sh` | 修节点名、source 路径、PCD 同步到 install |
+| `scripts/helper/save_map.sh` | 修 source 路径、地图同步到 install |
 | `src/bringup/nav2_planner_bringup/launch/my_nav2_launch.py` | map_server 去 params_file，加独立 RViz |
 | `src/bringup/nav2_planner_bringup/config/nav2_params.yaml` | DWB `trans_stopped_velocity` 等修复 |
 | `src/localization/relocalization/KISS-Matcher/ros/CMakeLists.txt` | small_gicp 优先系统版 |

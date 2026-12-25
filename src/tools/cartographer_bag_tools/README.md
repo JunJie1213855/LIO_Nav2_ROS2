@@ -3,6 +3,34 @@
 Input/config helpers for the RF2O bag, Cartographer bag and Gazebo Cartographer
 2D mapping pipelines.
 
+## Script naming and sensor convention
+
+All workflow scripts under `scripts/` are grouped by purpose and include the
+sensor category in the filename as `<domain>_<method>_<sensor>_<mode>.sh`:
+
+| Directory | Contents |
+|---|---|
+| `scripts/2dslam/` | 2D mapping, localization, navigation and exploration workflows (including MID360 slice-projected-to-2D variants). |
+| `scripts/3dslam/` | 3D SCAN-Planner / GroundSeg navigation workflows. |
+| `scripts/roboairy/` | RoboSense Airy dataset / rosbag workflows. |
+| `scripts/helper/` | `kill_all.sh`, bag play/save helpers, map/point-cloud/TF utilities. |
+| `scripts/build/` | Build scripts. |
+
+Generic utilities (`build*`, `kill_all.sh`, `save_*`, `show_tf_tree.sh`,
+`pgm_to_image.py`, `view_pcd.py`) keep their short utility names inside their
+category directory.
+
+| Token | Sensor / input | Cartographer path |
+|---|---|---|
+| `2dlidar` | 2D single-line LiDAR, native `LaserScan` / `MultiEchoLaserScan` | **Direct 2D mapping**. No 3D point cloud and no height-slice projection. |
+| `mid360` | MID360 3D LiDAR, 3D `PointCloud2` | **3D-to-2D mapping**: `pointcloud_to_cloud2d` keeps the `[0.3, 2.0] m` height slice, flattens `z=0`, and sends `/cloud_2d (PointCloud2)` to Cartographer (`num_point_clouds=1`, `points2`). |
+| `airy` | RoboSense Airy 3D LiDAR, rosbag datasets | Dataset playback workflows such as `roboairy/robo_mapping_carto_airy_bag.sh` and `roboairy/exploration_tare_airy_bag.sh`. |
+
+`2dslam/mapping_carto_mid360_sim.sh` uses FAST-LIO-derived `/odom` as the Cartographer
+odometry prior (`use_odometry=true`); `2dslam/mapping_carto_mid360_sim_single.sh` runs
+Cartographer without FAST-LIO/external odometry (`use_odometry=false`).
+The pre-rename bare names are retired; always include the sensor token.
+
 * `scripts/multi_echo_to_laser_scan.py` — `sensor_msgs/MultiEchoLaserScan`
   → `sensor_msgs/LaserScan`. Keeps header/frame/angles/range limits, selects
   `echo_index` (default 0), and replaces missing/non-finite/out-of-range beams
@@ -28,6 +56,13 @@ Input/config helpers for the RF2O bag, Cartographer bag and Gazebo Cartographer
   raw OccupancyGrid has probability values such as 33 for free cells and -1 for
   unknown. The adapter maps `<65` to 0, `>=65` to 100, `<0` stays -1. Nav2/RViz
   keep using raw `/map`; HGVD source is unchanged.
+* `scripts/pointcloud_to_cloud2d.py` — MID360 3D `PointCloud2` → compressed 2D
+  `PointCloud2` (`/cloud_2d`): height slice `[0.3, 2.0] m` in `livox_frame`,
+  keeps points in range, flattens `z=0`, preserves stamp/frame and intensity.
+  `config/cartographer_mid360_full.lua` + `launch/cartographer_mid360_full_launch.py`
+  and `config/cartographer_mid360_single.lua` +
+  `launch/cartographer_mid360_single_launch.py` set `num_point_clouds=1`,
+  `num_laser_scans=0` and remap Cartographer's `points2` to `/cloud_2d`.
 
 Build only this package from the workspace root:
 
@@ -37,12 +72,15 @@ colcon build --packages-select cartographer_bag_tools
 source install/setup.bash
 ```
 
-Three orchestration scripts share this package:
+Five orchestration scripts share this package:
 
-* `scripts/mapping_rf2o_bag.sh` — RF2O + ScanTF + slam_toolbox; see
+* `scripts/2dslam/mapping_rf2o_2dlidar_bag.sh` — RF2O + ScanTF + slam_toolbox; see
   `docs/cartographer_bag_mapping.md`.
-* `scripts/mapping_carto_bag.sh` — Cartographer 2D using its official
+* `scripts/2dslam/mapping_carto_2dlidar_bag.sh` — Cartographer 2D using its official
   `backpack_2d.lua` (native multi-echo + IMU) and `backpack_2d.launch.py`;
   see `docs/cartographer_carto_bag.md`.
-* `scripts/mapping_carto_sim.sh` — Gazebo simulation with Cartographer 2D,
+* `scripts/2dslam/mapping_carto_2dlidar_sim.sh` — Gazebo simulation with Cartographer 2D,
   optional Nav2/HGVD exploration and RViz; see `docs/cartographer_carto_sim.md`.
+* `scripts/2dslam/mapping_carto_mid360_sim.sh` / `2dslam/mapping_carto_mid360_sim_single.sh` —
+  MID360 Gazebo pipelines; Cartographer consumes compressed 2D **PointCloud2**
+  `/cloud_2d`, not `/scan` LaserScan; see `docs/cartographer_mid360_cloud2d.md`.

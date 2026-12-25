@@ -4,7 +4,7 @@
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/exploration_far_sim.sh
+bash scripts/2dslam/exploration_far_mid360_sim.sh
 ```
 
 RViz 中使用 Goalpoint 选择目标。红色 polygon_edge 为障碍轮廓边，

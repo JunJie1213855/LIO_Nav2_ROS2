@@ -4,7 +4,7 @@
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/mapping_rf2o_sim.sh
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh
 # 只建图、手动发送目标：追加 hgvd:=false
 # 更换平地场景：追加 world_path:=/absolute/file.world
 ```
@@ -18,13 +18,13 @@ slam_toolbox 发布 /map 和 map→odom；HGVD 向 Nav2 派发探索目标。
 ```bash
 mkdir -p /home/ros/maps
 ros2 run nav2_map_server map_saver_cli -f /home/ros/maps/rf2o_map --ros-args -p use_sim_time:=true
-bash scripts/kill_all.sh
+bash scripts/helper/kill_all.sh
 ```
 
 ## 已有地图导航阶段
 
 ```bash
-bash scripts/nav_rf2o_sim.sh map:=/home/ros/maps/rf2o_map.yaml
+bash scripts/2dslam/nav2_rf2o_2dlidar_sim.sh map:=/home/ros/maps/rf2o_map.yaml
 ```
 
 必须使用与地图对应的 world。此脚本启动 Gazebo、RF2O、ScanTF、
@@ -41,7 +41,7 @@ RF2O 在两种模式下都独占发布 odom→base_footprint。
 ## 停止与日志
 
 ```bash
-bash scripts/kill_all.sh
+bash scripts/helper/kill_all.sh
 tmux attach -t mapping_rf2o
 tmux attach -t nav_rf2o
 ```
@@ -57,4 +57,4 @@ tmux attach -t nav_rf2o
 - AMCL 与四个 Nav2 服务器均 active，收到 12 次 AMCL 定位；
   没有 slam_toolbox/HGVD 运行，前方 0.8 m 目标返回 SUCCEEDED，
   底盘位移约 0.677 m，位于 0.15 m 目标容差内。
-- 测试实例均已通过 kill_all.sh 关闭。
+- 测试实例均已通过 helper/kill_all.sh 关闭。

@@ -280,7 +280,7 @@ Car 不会替规划器选择绕障左侧还是右侧，也不会自行检测障�
 ```bash
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-./scripts/nav2_scan_seg.sh 0
+./scripts/3dslam/nav2_scan_seg_mid360_sim.sh 0
 ```
 
 该脚本已经选择 Car。手动运行 LIO launch 时，可在相同输入配置下选择：

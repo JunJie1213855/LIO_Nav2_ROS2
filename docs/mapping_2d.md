@@ -74,9 +74,9 @@ WSL 镜像网络可能将 127.0.0.1 路由到 Windows，不能假定 Linux lo �
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-./scripts/exploration_hgvd_2d_sim.sh srf
+./scripts/2dslam/exploration_hgvd_2dlidar_sim.sh srf
 # 或退出后切换：
-./scripts/exploration_hgvd_2d_sim.sh rf2o
+./scripts/2dslam/exploration_hgvd_2dlidar_sim.sh rf2o
 ```
 
 统一入口 exploration_2d_launch.py 从空地图开始，不加载先验地图，
@@ -93,7 +93,7 @@ Nav2 的 use_sim_time 显式传入所有服务器。
 如需无界面验证：
 
 ```bash
-./scripts/exploration_hgvd_2d_sim.sh srf gazebo_gui:=false rviz:=false
+./scripts/2dslam/exploration_hgvd_2dlidar_sim.sh srf gazebo_gui:=false rviz:=false
 ```
 
 统一入口 SRF 无界面联调：65 秒观测获得 118 次地图更新、81 次 HGVD 拓扑更新、959 条非零速度命令，最大位移约 4.18 米，NavigateToPose 包含成功状态。地图更新和 HGVD 重选目标也会触发目标取消。

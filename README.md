@@ -47,10 +47,10 @@
 ```bash
 source /opt/ros/humble/setup.bash
 cd scripts
-./build.sh
+./build/build.sh
 ```
 
-`build.sh` 等价于：
+`build/build.sh` 等价于：
 
 ```bash
 MAKEFLAGS="-j12" colcon build --executor sequential \
@@ -71,49 +71,55 @@ KISS-Matcher 和 small_gicp 随工作空间编译。KISS-Matcher 通过 CMake �
 
 | 类别 | 脚本 | 说明 |
 |------|------|------|
-| **工具** | `build.sh` | 编译整个工作空间 |
-| | `kill_all.sh` | 一键关闭所有节点 |
+| **工具** | `build/build.sh` | 编译整个工作空间 |
+| | `helper/kill_all.sh` | 一键关闭所有节点 |
 | | `docker_shutdown.sh` | 关闭 Docker 容器内节点（仅 Docker 模式） |
-| | `show_tf_tree.sh` | 生成 TF 树 |
-| | `save_map.sh` | 保存 2D 栅格地图 |
-| | `save_pcd.sh` | 保存 3D 点云地图 |
-| | `pgm_to_image.py` | PGM 地图转 PNG/JPG |
-| | `view_pcd.py` | PCD 点云查看器 |
-| **仿真 · 建图** | `mapping_sim.sh` | Gazebo + LIO + SLAM Toolbox |
-| | `mapping_sim_carto.sh` | Gazebo + FAST-LIO + Cartographer |
-| | `mapping_sim_carto_single.sh` | 精简建图：Gazebo + Cartographer（无 LIO） |
-| **仿真 · 导航** | `nav2_sim.sh` | Gazebo + FAST-LIO + KISS-Matcher + Nav2 |
-| | `nav2_sim_carto.sh` | Gazebo + FAST-LIO + Cartographer 纯定位 + Nav2 |
-| | `nav2_sim_carto_single.sh` | 精简导航：Gazebo + Cartographer 纯定位 + Nav2（无 LIO） |
-| **仿真 · 2D** | `nav2_2d_sim.sh` | 2D 单线 LiDAR + Cartographer + Nav2 |
-| **仿真 · SCAN-Planner** | `nav2_scan_sim.sh` | Gazebo + FAST-LIO + SCAN-Planner 局部避障 |
+| | `helper/show_tf_tree.sh` | 生成 TF 树 |
+| | `helper/save_map.sh` | 保存 2D 栅格地图 |
+| | `helper/save_pcd.sh` | 保存 3D 点云地图 |
+| | `helper/pgm_to_image.py` | PGM 地图转 PNG/JPG |
+| | `helper/view_pcd.py` | PCD 点云查看器 |
+| **仿真 · 建图（2dlidar）** | `2dslam/mapping_carto_2dlidar_sim.sh` | 2D 单线激光雷达 → Cartographer 2D 直接建图（`/scan_raw` LaserScan + `/imu` + `/odom_sim` 先验） |
+| | `2dslam/mapping_rf2o_2dlidar_sim.sh` | 2D 单线激光雷达 → RF2O + slam_toolbox + Nav2/HGVD |
+| **仿真 · 建图（mid360）** | `2dslam/mapping_mid360_sim.sh` | MID360 三维雷达 + LIO + SLAM Toolbox |
+| | `2dslam/mapping_carto_mid360_sim.sh` | MID360 三维点云高度切片→2D PointCloud2 → Cartographer 2D；FAST-LIO `/odom` 先验（`use_odometry=true`） |
+| | `2dslam/mapping_carto_mid360_sim_single.sh` | MID360 三维点云高度切片→2D PointCloud2 → Cartographer 2D；无 FAST-LIO（纯 scan matching + IMU） |
+| **仿真 · 导航** | `2dslam/nav2_mid360_sim.sh` | Gazebo + FAST-LIO + KISS-Matcher + Nav2 |
+| | `2dslam/nav2_carto_mid360_sim.sh` | Gazebo + FAST-LIO + Cartographer 纯定位 + Nav2 |
+| | `2dslam/nav2_carto_mid360_sim_single.sh` | 精简导航：Gazebo + Cartographer 纯定位 + Nav2（无 LIO） |
+| **仿真 · 2D** | `2dslam/nav2_carto_2dlidar_sim.sh` | 2D 单线 LiDAR + Cartographer + Nav2 |
+| | `2dslam/nav2_rf2o_2dlidar_sim.sh` | 2D 单线 LiDAR → RF2O → AMCL 重定位 → Nav2（需已有地图） |
+| **仿真 · SCAN-Planner** | `3dslam/nav2_scan_mid360_sim.sh` | Gazebo + FAST-LIO + SCAN-Planner 局部避障 |
+| | `3dslam/nav2_scan_seg_mid360_sim.sh` | Gazebo + LIO + GroundSeg + SCAN-Planner |
 | | `map_then_scan.sh` | 先建图保存 PCD → SCAN-Planner 加载 PCD 全局规划 |
-| **仿真 · 探索** | `exploration_tare_sim.sh` | Gazebo + FAST-LIO + TARE 自主探索 |
-| | `exploration_far_sim.sh` | Gazebo + FAST-LIO + FAR Planner 自主探索 |
-| **RoboSense Airy 数据集** | `robo_mapping.sh` | FAST-LIO + SLAM Toolbox 建图 |
-| | `robo_mapping_carto.sh` | FAST-LIO + Cartographer 建图 |
-| | `robo_mapping_superlio.sh` | Super-LIO + SLAM Toolbox 建图 |
-| | `robo_mapping_pointlio.sh` | Point-LIO + SLAM Toolbox 建图 |
-| | `robo_nav2.sh` | FAST-LIO + KISS-Matcher + Nav2 导航 |
-| | `robo_scan_planner.sh` | SCAN-Planner + LIO 一体化 |
-| | `exploration_tare_real.sh` | rosbag + FAST-LIO + TARE |
+| **仿真 · 探索** | `2dslam/exploration_tare_mid360_sim.sh` | Gazebo + FAST-LIO + TARE 自主探索 |
+| | `2dslam/exploration_far_mid360_sim.sh` | Gazebo + FAST-LIO + FAR Planner 自主探索 |
+| | `2dslam/exploration_hgvd_2dlidar_sim.sh` | 2D 单线 LiDAR + RF2O/SRF + slam_toolbox + HGVD |
+| | `2dslam/mapping_hgvd_mid360_sim.sh` | MID360 + LIO + SLAM Toolbox + HGVD |
+| **RoboSense Airy 数据集** | `roboairy/robo_mapping_airy_bag.sh` | FAST-LIO + SLAM Toolbox 建图 |
+| | `roboairy/robo_mapping_carto_airy_bag.sh` | FAST-LIO + Cartographer 建图 |
+| | `roboairy/robo_mapping_superlio_airy_bag.sh` | Super-LIO + SLAM Toolbox 建图 |
+| | `roboairy/robo_mapping_pointlio_airy_bag.sh` | Point-LIO + SLAM Toolbox 建图 |
+| | `roboairy/robo_nav2_airy_bag.sh` | FAST-LIO + KISS-Matcher + Nav2 导航 |
+| | `roboairy/robo_scan_planner_airy_bag.sh` | SCAN-Planner + LIO 一体化 |
+| | `roboairy/exploration_tare_airy_bag.sh` | rosbag + FAST-LIO + TARE |
 
 > 仿真类脚本使用 tmux 多窗口替代 gnome-terminal，在工程根目录下直接运行即可（见各脚本头部注释）。
 
 ## 4. 工具脚本
 
-### 4.1 编译 `build.sh`
+### 4.1 编译 `build/build.sh`
 
 见[第 2 节](#2-构建)。
 
-### 4.2 关闭节点 `kill_all.sh`
+### 4.2 关闭节点 `helper/kill_all.sh`
 
 统一关闭仿真 / 实机 / 建图 / 导航的所有节点，自动识别 ROS 2 节点并按进程名清理，同时清理本项目创建的 tmux 会话（不影响其他会话）。
 
 ```bash
-./scripts/kill_all.sh              # 自动检测并清理
-./scripts/kill_all.sh --dry-run    # 只列出，不实际执行
-./scripts/kill_all.sh -f           # 强制模式：跳过 ros2 检测，直接按进程名杀
+./scripts/helper/kill_all.sh              # 自动检测并清理
+./scripts/helper/kill_all.sh --dry-run    # 只列出，不实际执行
+./scripts/helper/kill_all.sh -f           # 强制模式：跳过 ros2 检测，直接按进程名杀
 ```
 
 ### 4.3 关闭容器 `docker_shutdown.sh`（仅 Docker 模式）
@@ -127,56 +133,71 @@ KISS-Matcher 和 small_gicp 随工作空间编译。KISS-Matcher 通过 CMake �
 ./scripts/docker_shutdown.sh --dry-run  # 只列出，不实际执行
 ```
 
-### 4.4 TF 树 `show_tf_tree.sh`
+### 4.4 TF 树 `helper/show_tf_tree.sh`
 
 生成 TF 树 PDF（`tf2_tools view_frames`），用于排查 TF 断开 / 代价地图空白等问题。
 
 ```bash
-cd scripts && ./show_tf_tree.sh
+cd scripts && ./helper/show_tf_tree.sh
 ```
 
-### 4.5 保存 2D 地图 `save_map.sh`
+### 4.5 保存 2D 地图 `helper/save_map.sh`
 
 用 `map_saver_cli` 保存 2D 栅格地图（`.pgm` + `.yaml`），并软链到 `install/` 供 launch 引用。
 
 ```bash
-./scripts/save_map.sh [输出路径]   # 默认 src/bringup/nav2_planner_bringup/map/robo_map
+./scripts/helper/save_map.sh [输出路径]   # 默认 src/bringup/nav2_planner_bringup/map/robo_map
 ```
 
-### 4.6 保存 3D 点云 `save_pcd.sh`
+### 4.6 保存 3D 点云 `helper/save_pcd.sh`
 
 触发 FAST-LIO 的 `/map_save` 服务，保存 ikdtree 地图（`robo_map.pcd`）与稠密累积点云（`dense_map.pcd`，KISS-Matcher 重定位用），并软链到 `install/`。
 
 ```bash
-./scripts/save_pcd.sh
+./scripts/helper/save_pcd.sh
 ```
 
 > 需 FAST-LIO 正在运行；稠密点云需在 FAST-LIO 配置中开启 `pcd_save.pcd_save_en: true`。
 
-### 4.7 PGM 转图 `pgm_to_image.py`
+### 4.7 PGM 转图 `helper/pgm_to_image.py`
 
 将 ROS 地图 PGM 转成 PNG/JPG 便于查看。
 
 ```bash
-python3 scripts/pgm_to_image.py <pgm文件> [-o 输出路径] [--format png|jpg]
+python3 scripts/helper/pgm_to_image.py <pgm文件> [-o 输出路径] [--format png|jpg]
 ```
 
-### 4.8 PCD 查看器 `view_pcd.py`
+### 4.8 PCD 查看器 `helper/view_pcd.py`
 
 PCD 点云查看器，支持 Z 轴过滤、体素降采样、尺寸统计。
 
 ```bash
-python3 scripts/view_pcd.py <pcd文件> [--zmin 下界] [--zmax 上界] [--voxel 体素] [--no-view]
+python3 scripts/helper/view_pcd.py <pcd文件> [--zmin 下界] [--zmax 上界] [--voxel 体素] [--no-view]
 ```
 
 ## 5. 仿真 · 建图
 
-### 5.1 `mapping_sim.sh` — Gazebo + LIO + SLAM Toolbox
+> **脚本目录与命名约定**
+> `scripts/` 按用途分为以下目录，入口命令都带目录，例如 `bash scripts/2dslam/mapping_carto_mid360_sim.sh`：
+> - `scripts/2dslam/`：2D 建图、导航、探索工作流（包括 MID360 三维点云切层投影后做二维建图/导航的版本）。
+> - `scripts/3dslam/`：SCAN-Planner、GroundSeg 等三维导航/探索流程。
+> - `scripts/roboairy/`：RoboSense Airy 数据集/rosbag 流程。
+> - `scripts/helper/`：`kill_all.sh`、bag 回放保存助手、存图、TF 查看、PGM/PCD 查看工具。
+> - `scripts/build/`：编译脚本。
+>
+> 工作流脚本文件名为 `<功能>_<方法>_<传感器>_<模式>.sh`；辅助/通用工具保留简短原名。
+> - `2dlidar`：二维单线激光雷达，直接使用 `LaserScan` / `MultiEchoLaserScan` 做二维建图/导航，**不经过三维点云切层投影**。例：`2dslam/mapping_carto_2dlidar_sim.sh`、`2dslam/nav2_carto_2dlidar_sim.sh`、`2dslam/mapping_rf2o_2dlidar_bag.sh`。
+> - `mid360`：MID360 三维激光雷达（Gazebo 仿真）。Cartographer 版本先用 `pointcloud_to_cloud2d` 保留 0.3–2.0 m 高度切片并把 `z` 置 0，发布 `/cloud_2d (PointCloud2)`，Cartographer 以 `num_point_clouds=1, points2:=/cloud_2d` 消费。例：`2dslam/mapping_carto_mid360_sim.sh`、`2dslam/nav2_carto_mid360_sim.sh`、`2dslam/exploration_tare_mid360_sim.sh`。
+> - `airy`：RoboSense Airy 三维激光雷达数据集/rosbag 回放。例：`roboairy/robo_mapping_carto_airy_bag.sh`、`roboairy/exploration_tare_airy_bag.sh`。
+> - 模式：`sim` = Gazebo 仿真，`bag` = rosbag 回放，`single` = 不接 LIO/外部里程计的单进程版本。
+> - 完整版 `2dslam/mapping_carto_mid360_sim.sh` 的 `cartographer_mid360_full.lua` 设置 `use_odometry=true`，从 FAST-LIO→lio_interface→sensor_scan_generation 得到 `/odom` 作为位姿先验；`2dslam/mapping_carto_mid360_sim_single.sh` 不使用外部里程计。
+
+### 5.1 `2dslam/mapping_mid360_sim.sh` — Gazebo + LIO + SLAM Toolbox
 
 默认建图流程，可选 LIO 算法（第一个参数）：
 
 ```bash
-./scripts/mapping_sim.sh [0|1|2]
+./scripts/2dslam/mapping_mid360_sim.sh [0|1|2]
 # 0 = fast-lio（默认）  1 = point-lio  2 = super-lio
 ```
 
@@ -188,12 +209,12 @@ python3 scripts/view_pcd.py <pcd文件> [--zmin 下界] [--zmax 上界] [--voxel
 tmux attach -t mapping_sim   # Ctrl-b n/p 切窗口, Ctrl-b d 退出
 ```
 
-### 5.2 `mapping_sim_carto.sh` — Gazebo + FAST-LIO + Cartographer
+### 5.2 `2dslam/mapping_carto_mid360_sim.sh` — MID360 三维点云切层投影二维 + FAST-LIO 位姿先验 Cartographer
 
-用 Cartographer 替代 SLAM Toolbox，自带回环检测，发布 `/map` + `map→odom` TF。
+Cartographer 不直接消费 3D 点云或 LaserScan，而是消费压缩到 2D 的 `PointCloud2`：Gazebo `/livox/lidar` → 高度 0.3–2.0 m 切片、`z=0` → `/cloud_2d` → Cartographer（`points2`）。FAST-LIO 的位姿经 `lio_interface → sensor_scan_generation` 生成 `/odom`，以 `use_odometry=true` 作为位姿先验。
 
 ```bash
-./scripts/mapping_sim_carto.sh
+./scripts/2dslam/mapping_carto_mid360_sim.sh
 ```
 
 建图完成后保存地图（脚本尾部有提示）：
@@ -204,52 +225,62 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
     -pbstream_filename .../map.pbstream -map_filestem .../my_map
 ```
 
-### 5.3 `mapping_sim_carto_single.sh` — 精简建图
+### 5.3 `2dslam/mapping_carto_mid360_sim_single.sh` — MID360 三维点云切层投影二维，无 FAST-LIO
 
-只用 Gazebo + Cartographer，去掉 FAST-LIO / lio_interface / sensor_scan_generation，纯 scan matching + IMU 建图。
+只用 Gazebo + Cartographer，去掉 FAST-LIO / lio_interface / sensor_scan_generation，纯 scan matching + IMU 建图；输入仍是切层投影后的 `/cloud_2d (PointCloud2)`，不是 LaserScan。
 
 ```bash
-./scripts/mapping_sim_carto_single.sh
+./scripts/2dslam/mapping_carto_mid360_sim_single.sh
 ```
+
+### 5.4 `2dslam/mapping_carto_2dlidar_sim.sh` — 2D 单线激光雷达直接二维建图
+
+`2dlidar` 版本直接消费 Gazebo 的 `/scan_raw (LaserScan)` + `/imu`，并以 `/odom_sim` 作为轮式里程计先验；不经过 `pointcloud_to_cloud2d`，也不是 MID360 三维点云切层。
+
+```bash
+./scripts/2dslam/mapping_carto_2dlidar_sim.sh
+```
+
+对应 bag 入口：`2dslam/mapping_carto_2dlidar_bag.sh`（直接使用 `MultiEchoLaserScan`）。RF2O 版本：`2dslam/mapping_rf2o_2dlidar_sim.sh` / `2dslam/mapping_rf2o_2dlidar_bag.sh`。
 
 ## 6. 仿真 · 导航
 
-### 6.1 `nav2_sim.sh` — KISS-Matcher + Nav2
+### 6.1 `2dslam/nav2_mid360_sim.sh` — KISS-Matcher + Nav2
 
 基于先验 PCD 地图的 3D 重定位导航。
 
 ```bash
-./scripts/nav2_sim.sh
+./scripts/2dslam/nav2_mid360_sim.sh
 ```
 
 > 前置：已建好 `.pgm`/`.yaml` 地图（`my_nav2_launch.py` 中 `map_yaml_file` 指向它）和 `.pcd` 点云（`src/localization/relocalization/config/relocalization.yaml` 中 `prior_pcd_file` 指向它）。在 RViz 中用 "2D Pose Estimate" 给初始位姿，再用 "Nav2 Goal" 发目标。
 
-### 6.2 `nav2_sim_carto.sh` — Cartographer 纯定位 + Nav2
+### 6.2 `2dslam/nav2_carto_mid360_sim.sh` — Cartographer 纯定位 + Nav2
 
 用 Cartographer 纯定位替代 KISS-Matcher，加载 `.pbstream` 地图发布 `map→odom`，配合 map_server 加载 `.pgm` 静态地图。
 
 ```bash
-./scripts/nav2_sim_carto.sh
+./scripts/2dslam/nav2_carto_mid360_sim.sh
 ```
 
 > 前置：`map.pbstream` 已准备好，且 Nav2 `map_server` 加载的 `.pgm` 与 pbstream 对应。
 
-### 6.3 `nav2_sim_carto_single.sh` — 精简导航
+### 6.3 `2dslam/nav2_carto_mid360_sim_single.sh` — 精简导航
 
 只用 Gazebo + Cartographer 纯定位 + Nav2，去掉 LIO / KISS-Matcher。可指定 pbstream 路径：
 
 ```bash
-./scripts/nav2_sim_carto_single.sh [pbstream路径]
+./scripts/2dslam/nav2_carto_mid360_sim_single.sh [pbstream路径]
 ```
 
 ## 7. 仿真 · 2D 单线 LiDAR
 
-### `nav2_2d_sim.sh`
+### `2dslam/nav2_carto_2dlidar_sim.sh`
 
 标准差分小车（`diff_robot_2d`）+ 单线 LaserScan + Cartographer 2D SLAM + Nav2 在线导航，无需预建图。
 
 ```bash
-./scripts/nav2_2d_sim.sh [world]
+./scripts/2dslam/nav2_carto_2dlidar_sim.sh [world]
 # world 默认 indoor_2d（src/simulation/get_urdf/worlds/indoor_2d.world）
 ```
 
@@ -259,17 +290,17 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
 
 SCAN-Planner 是 B-spline 轨迹优化 + A* 绕障的局部反应式规划器，用于需要比 Nav2 更激进的局部避障场景。
 
-### 8.1 `nav2_scan_sim.sh` — LIO + SCAN-Planner 联合仿真
+### 8.1 `3dslam/nav2_scan_mid360_sim.sh` — LIO + SCAN-Planner 联合仿真
 
 ```bash
-./scripts/nav2_scan_sim.sh
+./scripts/3dslam/nav2_scan_mid360_sim.sh
 # 0=FAST-LIO（默认），1=Point-LIO，2=Super-LIO
-./scripts/nav2_scan_sim.sh 1
+./scripts/3dslam/nav2_scan_mid360_sim.sh 1
 # 只检查依赖并预览命令，不启动或停止进程
-./scripts/nav2_scan_sim.sh 0 --dry-run
+./scripts/3dslam/nav2_scan_mid360_sim.sh 0 --dry-run
 ```
 
-启动窗口：`Gazebo | CloudConvert | LIO | lio_interface | sensor_scan | SCAN | SP-RViz`。脚本与 `mapping_sim.sh` 一样使用 `new_win "窗口名" "命令"`，在 `case` 的 0/1/2 分支中分别设置 `LIO_WIN`、`LIO_CMD` 和 `LIO_IFACE`。切到 SP-RViz 窗口用 "2D Goal Pose" 点目标开始规划。
+启动窗口：`Gazebo | CloudConvert | LIO | lio_interface | sensor_scan | SCAN | SP-RViz`。脚本与 `2dslam/mapping_mid360_sim.sh` 一样使用 `new_win "窗口名" "命令"`，在 `case` 的 0/1/2 分支中分别设置 `LIO_WIN`、`LIO_CMD` 和 `LIO_IFACE`。切到 SP-RViz 窗口用 "2D Goal Pose" 点目标开始规划。
 脚本适配 `simple_car` 的 50 线仿真雷达：转换 `/livox/lidar` 为带 ring/time 字段的 `/velodyne_points`，
 使用仿真时间，并按 URDF 中同位安装的雷达/IMU 覆盖外参。
 等待 `/clock` 和 `/odom` 首条消息后才启动后续阶段；超时可用 `tmux attach -t scan_gz` 查看日志。
@@ -278,7 +309,7 @@ FAST-LIO、Point-LIO 在此导航脚本中关闭全程 PCD 累积保存。脚本
 需要 GroundSeg 去除地面时运行：
 
 ```bash
-./scripts/nav2_scan_seg.sh 0
+./scripts/3dslam/nav2_scan_seg_mid360_sim.sh 0
 ```
 
 该脚本启动 `Gazebo | FAST-LIO | lio_interface | sensor_scan | GroundSeg | SCAN | SP-RViz`。
@@ -325,22 +356,22 @@ source install/setup.bash && ros2 service call /map_save std_srvs/srv/Trigger
 
 ## 9. 仿真 · 自主探索
 
-### 9.1 `exploration_tare_sim.sh` — TARE 自主探索
+### 9.1 `2dslam/exploration_tare_mid360_sim.sh` — TARE 自主探索
 
 TARE Planner 大范围自主探索，自动在未知室内环境覆盖建图。
 
 ```bash
-./scripts/exploration_tare_sim.sh
+./scripts/2dslam/exploration_tare_mid360_sim.sh
 ```
 
 启动约 15 秒后自动触发探索。
 
-### 9.2 `exploration_far_sim.sh` — FAR Planner 自主探索
+### 9.2 `2dslam/exploration_far_mid360_sim.sh` — FAR Planner 自主探索
 
 FAR Planner 可见图（visibility graph）全局规划器。
 
 ```bash
-./scripts/exploration_far_sim.sh
+./scripts/2dslam/exploration_far_mid360_sim.sh
 ```
 
 > 依赖 `GAZEBO_MODEL_PATH` 指向数据集目录里的模型（脚本已自动设置）。操作：RViz 里点 "Goalpoint" 按钮，再点地图设目标点。
@@ -357,53 +388,53 @@ FAR Planner 可见图（visibility graph）全局规划器。
 
 | 脚本 | LIO 后端 | SLAM 后端 |
 |------|----------|-----------|
-| `robo_mapping.sh [bag]` | FAST-LIO | SLAM Toolbox |
-| `robo_mapping_carto.sh` | FAST-LIO | Cartographer |
-| `robo_mapping_superlio.sh [bag]` | Super-LIO | SLAM Toolbox |
-| `robo_mapping_pointlio.sh [bag]` | Point-LIO | SLAM Toolbox |
+| `roboairy/robo_mapping_airy_bag.sh [bag]` | FAST-LIO | SLAM Toolbox |
+| `roboairy/robo_mapping_carto_airy_bag.sh` | FAST-LIO | Cartographer |
+| `roboairy/robo_mapping_superlio_airy_bag.sh [bag]` | Super-LIO | SLAM Toolbox |
+| `roboairy/robo_mapping_pointlio_airy_bag.sh [bag]` | Point-LIO | SLAM Toolbox |
 
 示例：
 
 ```bash
-./scripts/robo_mapping.sh /home/ros/dataset/robosense/mapping
+./scripts/roboairy/robo_mapping_airy_bag.sh /home/ros/dataset/robosense/mapping
 tmux attach -t robo_mapping   # 查看输出
 ```
 
 建图完成后保存地图（见脚本尾部提示）：
 
 ```bash
-./scripts/save_map.sh   # 2D 栅格地图
-./scripts/save_pcd.sh   # 3D 点云地图
+./scripts/helper/save_map.sh   # 2D 栅格地图
+./scripts/helper/save_pcd.sh   # 3D 点云地图
 ```
 
-Cartographer 版保存方式不同（`WriteState` + `FinishTrajectory` + `pbstream_to_ros_map`），见 `robo_mapping_carto.sh` 脚本尾部。
+Cartographer 版保存方式不同（`WriteState` + `FinishTrajectory` + `pbstream_to_ros_map`），见 `roboairy/robo_mapping_carto_airy_bag.sh` 脚本尾部。
 
 ### 10.2 导航
 
-`robo_nav2.sh [bag]` — FAST-LIO + KISS-Matcher + Nav2。
+`roboairy/robo_nav2_airy_bag.sh [bag]` — FAST-LIO + KISS-Matcher + Nav2。
 
 ```bash
-./scripts/robo_nav2.sh /home/ros/dataset/robosense/nav1
+./scripts/roboairy/robo_nav2_airy_bag.sh /home/ros/dataset/robosense/nav1
 ```
 
 > 前置：已建好 `.pgm`/`.yaml` 地图（`my_nav2_launch.py`）和 `dense_map.pcd`（KISS-Matcher launch）。导航时先在 RViz 给 "2D Pose Estimate"，再给 "Nav2 Goal"。
 
 ### 10.3 SCAN-Planner 一体化
 
-`robo_scan_planner.sh` — bag → FAST-LIO → lio_interface → SCAN-Planner（ESDF 建图 + 局部规划）。
+`roboairy/robo_scan_planner_airy_bag.sh` — bag → FAST-LIO → lio_interface → SCAN-Planner（ESDF 建图 + 局部规划）。
 
 ```bash
-./scripts/robo_scan_planner.sh
+./scripts/roboairy/robo_scan_planner_airy_bag.sh
 ```
 
 切到 SP-RViz 窗口（Fixed Frame: odom）用 "2D Goal Pose" 点目标。
 
 ### 10.4 TARE 回放
 
-`exploration_tare_real.sh` — rosbag + FAST-LIO + TARE 自主探索（无 GUI 遥控）。
+`roboairy/exploration_tare_airy_bag.sh` — rosbag + FAST-LIO + TARE 自主探索（无 GUI 遥控）。
 
 ```bash
-./scripts/exploration_tare_real.sh
+./scripts/roboairy/exploration_tare_airy_bag.sh
 ```
 
 ## 11. 常见工作流
@@ -412,29 +443,29 @@ Cartographer 版保存方式不同（`WriteState` + `FinishTrajectory` + `pbstre
 
 ```bash
 # 1. 建图（任选其一）
-./scripts/mapping_sim.sh            # SLAM Toolbox
-./scripts/mapping_sim_carto.sh      # Cartographer（带回环）
+./scripts/2dslam/mapping_mid360_sim.sh            # SLAM Toolbox
+./scripts/2dslam/mapping_carto_mid360_sim.sh      # Cartographer（带回环）
 
 # 2. 保存地图
-./scripts/save_map.sh
-./scripts/save_pcd.sh
+./scripts/helper/save_map.sh
+./scripts/helper/save_pcd.sh
 
 # 3. 导航（任选其一）
-./scripts/nav2_sim.sh               # KISS-Matcher + Nav2
-./scripts/nav2_sim_carto.sh         # Cartographer 纯定位 + Nav2
+./scripts/2dslam/nav2_mid360_sim.sh               # KISS-Matcher + Nav2
+./scripts/2dslam/nav2_carto_mid360_sim.sh         # Cartographer 纯定位 + Nav2
 ```
 
 **SCAN-Planner 局部避障：**
 
 ```bash
-./scripts/nav2_scan_sim.sh       # 在线
+./scripts/3dslam/nav2_scan_mid360_sim.sh       # 在线
 ./scripts/map_then_scan.sh       # 先建图后加载 PCD
 ```
 
 **清理：**
 
 ```bash
-./scripts/kill_all.sh                 # 关闭所有节点
+./scripts/helper/kill_all.sh                 # 关闭所有节点
 ```
 
 ## 12. 常见问题
@@ -443,12 +474,12 @@ Cartographer 版保存方式不同（`WriteState` + `FinishTrajectory` + `pbstre
 
 ```bash
 killall -9 gzserver gzclient
-# 或 ./scripts/kill_all.sh -f
+# 或 ./scripts/helper/kill_all.sh -f
 ```
 
 **LIO 里程计发散** — 检查 IMU 和 LiDAR 话题是否有数据（`ros2 topic echo`），确认 `lidar_type` 与传感器匹配，检查 `use_sim_time` 设置。
 
-**TF 断开 / 代价地图空白** — 进入 `scripts/` 后使用 `./show_tf_tree.sh` 检查 TF 树，确认 `/scan` 正在发布，检查 `pointcloud_to_laserscan` 的目标坐标系是否与 LiDAR 坐标系一致。
+**TF 断开 / 代价地图空白** — 进入 `scripts/` 后使用 `./helper/show_tf_tree.sh` 检查 TF 树，确认 `/scan` 正在发布，检查 `pointcloud_to_laserscan` 的目标坐标系是否与 LiDAR 坐标系一致。
 
 **重定位失败** — 确认 PCD 文件存在且非空，在 RViz 中使用 "2D Pose Estimate" 给出大致初始位姿，或尝试 KISS-Matcher 全局重定位方案。
 
@@ -463,7 +494,7 @@ killall -9 gzserver gzclient
 ```bash
 rm -rf build/ install/ log/
 cd scripts
-./build.sh
+./build/build.sh
 ```
 
 ## 13. 致谢

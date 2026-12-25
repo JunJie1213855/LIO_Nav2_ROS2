@@ -15,7 +15,7 @@ source /opt/ros/humble/setup.bash
 source install/setup.bash
 MAKEFLAGS="-j2" colcon build --packages-select scan_planner_msgs scan_planner --executor sequential
 source install/setup.bash
-./scripts/nav2_scan_seg.sh 0
+./scripts/3dslam/nav2_scan_seg_mid360_sim.sh 0
 ```
 
 该脚本已选择 `controller_type:=car`。手动使用 LIO launch 时：
@@ -30,7 +30,7 @@ ros2 launch scan_planner scan_planner_lio_launch.py \
 `controller_type:=legacy` 使用原控制器。launch 每次只启动一个控制器，
 默认仍为 `legacy`，其他已有入口的行为保持原样。
 
-上述非地面点云应由 `nav2_scan_seg.sh` 的配准点云分割模式产生（`odom` 系）。
+上述非地面点云应由 `3dslam/nav2_scan_seg_mid360_sim.sh` 的配准点云分割模式产生（`odom` 系）。
 该模式严格同步 `/registered_scan` 和 `/odom`，分类后保留原始世界坐标，
 并将配对位姿原样转发到 `/ground_seg/odom`。GroundSeg 不广播 TF。
 使用 `cloud_only_segmentation.launch.py` 单点云入口时，输出仍是传感器系，不能套用这里的 `cloud_is_world:=true`。

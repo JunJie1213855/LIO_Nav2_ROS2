@@ -92,14 +92,14 @@ Expected directory structure:
 Lidar_nav2_ws/
 ├── src/
 └── scripts/
-    ├── build.sh
-    ├── mapping_sim.sh
-    ├── nav2_sim.sh
+    ├── build/build.sh
+    ├── 2dslam/mapping_mid360_sim.sh
+    ├── 2dslam/nav2_mid360_sim.sh
     ├── mapping_real.sh
     ├── nav2_real.sh
-    ├── save_map.sh
-    ├── save_pcd.sh
-    ├── show_tf_tree.sh
+    ├── helper/save_map.sh
+    ├── helper/save_pcd.sh
+    ├── helper/show_tf_tree.sh
     └── RUN.sh
 ```
 
@@ -181,10 +181,10 @@ Build the workspace:
 cd ~/Lidar_nav2_ws
 source /opt/ros/humble/setup.bash
 cd scripts
-./build.sh
+./build/build.sh
 ```
 
-`build.sh` is equivalent to:
+`build/build.sh` is equivalent to:
 
 ```bash
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
@@ -234,7 +234,7 @@ Start simulation mapping:
 cd ~/Lidar_nav2_ws
 source install/setup.bash
 cd scripts
-./mapping_sim.sh
+./2dslam/mapping_mid360_sim.sh
 ```
 
 This script starts Gazebo, GUI teleoperation, FAST-LIO, `lio_interface`, `sensor_scan_generation`, `pointcloud_to_laserscan`, `slam_toolbox`, and Nav2.
@@ -250,8 +250,8 @@ ros2 run tf2_ros tf2_echo odom base_footprint
 After driving the robot through the environment, save the maps:
 
 ```bash
-./save_map.sh
-./save_pcd.sh
+./helper/save_map.sh
+./helper/save_pcd.sh
 ```
 
 Map output locations:
@@ -283,7 +283,7 @@ Start simulation navigation:
 cd ~/Lidar_nav2_ws
 source install/setup.bash
 cd scripts
-./nav2_sim.sh
+./2dslam/nav2_mid360_sim.sh
 ```
 
 Runtime checks:
@@ -323,8 +323,8 @@ cd ~/Lidar_nav2_ws/scripts
 The current scripts use FAST-LIO by default. To switch to Point-LIO, edit the launch blocks in these scripts:
 
 ```bash
-vim scripts/mapping_sim.sh
-vim scripts/nav2_sim.sh
+vim scripts/2dslam/mapping_mid360_sim.sh
+vim scripts/2dslam/nav2_mid360_sim.sh
 vim scripts/mapping_real.sh
 vim scripts/nav2_real.sh
 ```
@@ -361,7 +361,7 @@ If it still cannot be found:
 
 ```bash
 cd ~/Lidar_nav2_ws/scripts
-./build.sh
+./build/build.sh
 source ../install/setup.bash
 ```
 
@@ -370,12 +370,12 @@ source ../install/setup.bash
 ```bash
 killall -9 gzserver gzclient
 cd ~/Lidar_nav2_ws/scripts
-./mapping_sim.sh
+./2dslam/mapping_mid360_sim.sh
 ```
 
 ### Missing relocalization dependencies
 
-If CMake cannot find `robinConfig.cmake`, check the local ROBIN prefix described under [Relocalization dependencies](#42-relocalization-dependencies). Run `./scripts/build.sh --packages-up-to relocalization` to build the package and its bundled C++ libraries.
+If CMake cannot find `robinConfig.cmake`, check the local ROBIN prefix described under [Relocalization dependencies](#42-relocalization-dependencies). Run `./scripts/build/build.sh --packages-up-to relocalization` to build the package and its bundled C++ libraries.
 
 ### No Data on `/scan` or `/registered_scan`
 
@@ -422,21 +422,21 @@ Common causes:
 cd ~/Lidar_nav2_ws
 source /opt/ros/humble/setup.bash
 cd scripts
-./build.sh
+./build/build.sh
 source ../install/setup.bash
 
 # Simulation
-./mapping_sim.sh
-./nav2_sim.sh
+./2dslam/mapping_mid360_sim.sh
+./2dslam/nav2_mid360_sim.sh
 
 # Real robot
 ./mapping_real.sh
 ./nav2_real.sh
 
 # Save maps
-./save_map.sh
-./save_pcd.sh
+./helper/save_map.sh
+./helper/save_pcd.sh
 
 # TF tree
-./show_tf_tree.sh
+./helper/show_tf_tree.sh
 ```

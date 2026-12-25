@@ -1,9 +1,11 @@
 # Cartographer bag → RF2O + slam_toolbox 二维建图
 
-> 若要用 Cartographer 原生 2D 后端建图，见另一脚本 `scripts/mapping_carto_bag.sh` 与
+> 本链路的脚本标识是 `2dslam/mapping_rf2o_2dlidar_bag.sh`：输入为 2D LiDAR 的 `horizontal_laser_2d`（MultiEchoLaserScan），经适配后直接二维建图，不是 MID360 三维点云切层投影。
+
+> 若要用 Cartographer 原生 2D 后端建图，见另一脚本 `scripts/2dslam/mapping_carto_2dlidar_bag.sh` 与
 > [Cartographer 版说明](cartographer_carto_bag.md)。本文只描述 RF2O + slam_toolbox 流程。
 
-本文记录 `mapping_rf2o_bag.sh` 的输入适配、启动方式、实际运行结果与已知注意事项。
+本文记录 `2dslam/mapping_rf2o_2dlidar_bag.sh` 的输入适配、启动方式、实际运行结果与已知注意事项。
 目标数据集：`D:\dataset\SLAM\cartographer`（WSL 中为 `/mnt/d/dataset/SLAM/cartographer`）。
 运行环境：WSL2 Ubuntu 22.04.5 LTS，ROS 2 Humble，工作空间 `/home/ros/rosws/LIO_Nav2_ROS2`。
 
@@ -49,7 +51,7 @@ base_footprint ──(static TF, 0 0 0.26)──► horizontal_laser_link
 /map、/scan、TF ──► RViz (rviz2_bag)
 ```
 
-和 `mapping_rf2o_sim.sh` 一样使用 tmux 分窗口启动、同一个 RF2O launch、同一个
+和 `2dslam/mapping_rf2o_2dlidar_sim.sh` 一样使用 tmux 分窗口启动、同一个 RF2O launch、同一个
 `scan_tf_gate.launch.py`、同一个 `slam_toolbox_2d_params.yaml` 与 `online_async_launch.py`。
 **没有修改任何现有脚本/参数/算法源码**，只新增下面的适配包和启动脚本。
 
@@ -78,8 +80,8 @@ WSL 工作空间内：
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/mapping_rf2o_bag.sh` | 主启动脚本：校验 bag、tmux 编排 BagInput/RF2O/ScanTF/SLAM/RViz/Bag 六个窗口 |
-| `scripts/cartographer_bag_play_and_save.sh` | Bag 窗口助手：`ros2 bag play --clock`，正常结束后调用 `map_saver_cli` 保存地图 |
+| `scripts/2dslam/mapping_rf2o_2dlidar_bag.sh` | 主启动脚本：校验 bag、tmux 编排 BagInput/RF2O/ScanTF/SLAM/RViz/Bag 六个窗口 |
+| `scripts/helper/mapping_rf2o_2dlidar_bag_play_and_save.sh` | Bag 窗口助手：`ros2 bag play --clock`，正常结束后调用 `map_saver_cli` 保存地图 |
 | `src/tools/cartographer_bag_tools/` | 新 ROS 2 包 `cartographer_bag_tools` |
 | `…/cartographer_bag_tools/scripts/multi_echo_to_laser_scan.py` | 多回波 → LaserScan 适配节点 |
 | `…/cartographer_bag_tools/launch/bag_laser_input.launch.py` | 启动适配节点 + 静态 TF |
@@ -101,20 +103,20 @@ source install/setup.bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
 
 # 启动第一个数据集（非阻塞：创建 tmux 会话后返回，bag 在后台按 rate 回放）
-bash scripts/mapping_rf2o_bag.sh b0-2014-07-11-10-58-16
+bash scripts/2dslam/mapping_rf2o_2dlidar_bag.sh b0-2014-07-11-10-58-16
 
 # 查看各节点日志：Ctrl-b n/p 切换窗口，Ctrl-b d 脱离；Bag 窗口回放结束后会自动保存地图
 tmux attach -t mapping_rf2o_bag
 
 # 结束后（RViz 仍保留最终地图供查看）只关闭本脚本的 tmux 会话
-bash scripts/mapping_rf2o_bag.sh --stop
+bash scripts/2dslam/mapping_rf2o_2dlidar_bag.sh --stop
 
 # 也可传绝对路径与参数
-bash scripts/mapping_rf2o_bag.sh /mnt/d/dataset/SLAM/cartographer/b2-2016-04-27-12-31-41 \
+bash scripts/2dslam/mapping_rf2o_2dlidar_bag.sh /mnt/d/dataset/SLAM/cartographer/b2-2016-04-27-12-31-41 \
   rate:=1.0 rviz:=true save_map:=true
 ```
 
-主脚本沿用 `mapping_rf2o_sim.sh` 的 `key:=value` 风格：
+主脚本沿用 `2dslam/mapping_rf2o_2dlidar_sim.sh` 的 `key:=value` 风格：
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
@@ -127,7 +129,7 @@ bash scripts/mapping_rf2o_bag.sh /mnt/d/dataset/SLAM/cartographer/b2-2016-04-27-
 | `start_offset:=` | 空 | 从 bag 的指定秒偏移开始（预览/调试） |
 | `run_dir:=` | `output/cartographer_bag/<bag 名>` | 日志、地图、退出标记目录 |
 | `--dry-run` | — | 只打印 tmux 各窗口将执行的命令 |
-| `--stop` | — | 仅 `tmux kill-session -t mapping_rf2o_bag`，不会像 `kill_all.sh` 那样清理其它 ROS 进程 |
+| `--stop` | — | 仅 `tmux kill-session -t mapping_rf2o_bag`，不会像 `helper/kill_all.sh` 那样清理其它 ROS 进程 |
 | `-h` / `--help` | — | 打印脚本头部用法 |
 
 一次运行的产物（默认目录 `output/cartographer_bag/<bag 名>/`）：
@@ -205,4 +207,4 @@ run_info.txt               # bag 路径、rate、echo_index、delay、开始时�
 | RViz 日志有 1 条 `Vertex Program ... GLSL link result : active samplers with a different type ...` | 本 WSLg 软件 OpenGL 驱动的 RViz Map 着色器提示；进程持续运行，`/map` 与保存出的地图均正常，不影响建图 |
 | 第三轮 RViz 日志另有 2 条 `Lookup would require extrapolation into the past ... horizontal_laser_link to map` | 仅 RViz 的扫描显示变换查表偶尔早于 `map→odom` 可用时刻；SLAM 节点无 ERROR、地图正常保存。前两轮无此提示 |
 | 第一批扫描没有进入 `/scan_raw` | DDS 发现/节点初始化期间的 best-effort 丢帧；主脚本默认 `delay:=8.0` 已比最初两轮的 4.0 s 更宽裕，详情见上表 |
-| `kill_all.sh` 可清理本会话 | 它从 `scripts/*.sh` 动态提取 `SESSION=mapping_rf2o_bag`；更方便的是 `mapping_rf2o_bag.sh --stop`，只停自己 |
+| `helper/kill_all.sh` 可清理本会话 | 它从 `scripts/*.sh` 动态提取 `SESSION=mapping_rf2o_bag`；更方便的是 `2dslam/mapping_rf2o_2dlidar_bag.sh --stop`，只停自己 |

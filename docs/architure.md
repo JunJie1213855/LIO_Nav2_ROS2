@@ -528,8 +528,8 @@ flowchart TD
 | 脚本 | SLAM 后端 | 环境 |
 |------|-----------|------|
 | `mapping_sim_tmux.sh` | SLAM Toolbox | 仿真（宿主机，gnome-terminal） |
-| `mapping_sim_docker.sh` | SLAM Toolbox | 仿真（Docker，tmux） |
-| **`mapping_sim_carto_docker.sh`** | **Cartographer** | **仿真（Docker，tmux）** |
+| `2dslam/mapping_mid360_sim.sh` | SLAM Toolbox | 仿真（Docker，tmux） |
+| **`2dslam/mapping_carto_mid360_sim.sh`** | **Cartographer** | **仿真（Docker，tmux）** |
 
 ### 4.2 导航模式
 
@@ -571,8 +571,8 @@ flowchart TD
 | 脚本 | 重定位方案 | 环境 |
 |------|-----------|------|
 | `nav2_sim_tmux.sh` | KISS-Matcher | 仿真（宿主机） |
-| `nav2_sim_docker.sh` | KISS-Matcher | 仿真（Docker，tmux） |
-| **`nav2_sim_carto_docker.sh`** | **Cartographer 纯定位** | **仿真（Docker，tmux）** |
+| `2dslam/nav2_mid360_sim.sh` | KISS-Matcher | 仿真（Docker，tmux） |
+| **`2dslam/nav2_carto_mid360_sim.sh`** | **Cartographer 纯定位** | **仿真（Docker，tmux）** |
 
 ### 4.3 完整 TF 树
 
@@ -623,10 +623,10 @@ map ──(重定位节点发布)──→ odom ──(sensor_scan_generation)�
 
 | 脚本 | 模式 | tmux 会话 | 里程计 | SLAM/定位 | 环境 |
 |------|------|-----------|--------|-----------|------|
-| `mapping_sim_docker.sh` | 建图 | `mapping_sim` | FAST-LIO | SLAM Toolbox | Docker |
-| `mapping_sim_carto_docker.sh` | 建图 | `mapping_carto` | FAST-LIO | Cartographer | Docker |
-| `nav2_sim_docker.sh` | 导航 | `nav2_sim` | FAST-LIO | KISS-Matcher | Docker |
-| `nav2_sim_carto_docker.sh` | 导航 | `nav2_carto` | FAST-LIO | Cartographer 纯定位 | Docker |
+| `2dslam/mapping_mid360_sim.sh` | 建图 | `mapping_sim` | FAST-LIO | SLAM Toolbox | Docker |
+| `2dslam/mapping_carto_mid360_sim.sh` | 建图 | `mapping_carto` | FAST-LIO | Cartographer | Docker |
+| `2dslam/nav2_mid360_sim.sh` | 导航 | `nav2_sim` | FAST-LIO | KISS-Matcher | Docker |
+| `2dslam/nav2_carto_mid360_sim.sh` | 导航 | `nav2_carto` | FAST-LIO | Cartographer 纯定位 | Docker |
 | `octomap_sim_docker.sh` | 3D建图 | `octomap_sim` | FAST-LIO | OctoMap | Docker |
 | `mapping_sim_superlio_docker.sh` | 建图 | — | Super-LIO | — | Docker |
 

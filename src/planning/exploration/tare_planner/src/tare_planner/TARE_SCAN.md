@@ -13,7 +13,7 @@ source /opt/ros/humble/setup.bash
 source install/setup.bash
 colcon build --symlink-install --packages-select scan_planner tare_planner
 source install/setup.bash
-./scripts/exploration_tare_sim.sh
+./scripts/2dslam/exploration_tare_mid360_sim.sh
 ```
 
 首次编译、尚未构建 SCAN 依赖时，将 `--packages-select` 换成 `--packages-up-to`。
@@ -23,13 +23,13 @@ source install/setup.bash
 脚本默认 `LOCAL_PLANNER=scan`。保留旧控制器的运行方式：
 
 ```bash
-LOCAL_PLANNER=waypoint ./scripts/exploration_tare_sim.sh
+LOCAL_PLANNER=waypoint ./scripts/2dslam/exploration_tare_mid360_sim.sh
 ```
 
 无 Gazebo GUI：
 
 ```bash
-GAZEBO_GUI=false ./scripts/exploration_tare_sim.sh
+GAZEBO_GUI=false ./scripts/2dslam/exploration_tare_mid360_sim.sh
 ```
 
 Gazebo、FAST-LIO、lio_interface 和 sensor_scan_generation 已运行时，分别启动（两个终端）：

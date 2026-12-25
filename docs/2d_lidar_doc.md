@@ -343,10 +343,10 @@ docker exec lio_nav2 bash -c "
 xhost +local:docker
 
 # 启动（默认 indoor_2d 室内场景）
-docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/nav2_2d_sim.sh"
+docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/2dslam/nav2_carto_2dlidar_sim.sh"
 
 # 指定其他世界（如 test_world）
-docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/nav2_2d_sim.sh test_world"
+docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/2dslam/nav2_carto_2dlidar_sim.sh test_world"
 ```
 
 ### 4.3 交互操作

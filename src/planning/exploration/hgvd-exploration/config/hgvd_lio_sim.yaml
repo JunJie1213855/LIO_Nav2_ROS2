@@ -1,4 +1,4 @@
-# LIO 建图仿真的 HGVD 参数。mapping_sim_hgvd.sh 会在启动 Explorer 时读取此文件。
+# LIO 建图仿真的 HGVD 参数。mapping_hgvd_mid360_sim.sh 会在启动 Explorer 时读取此文件。
 # 修改后重启 HGVD 节点生效。
 hgvd_explorer:
   ros__parameters:

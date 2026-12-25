@@ -29,16 +29,16 @@ HGVD 的 14 项测试通过，覆盖转向后退让、净距不增长、转向�
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr
 ```
 
 复现原门口：
 
 ```bash
-bash scripts/mapping_rf2o_sim.sh world:=office_cpr \
+bash scripts/2dslam/mapping_rf2o_2dlidar_sim.sh world:=office_cpr \
   spawn_x:=3.82684 spawn_y:=-0.100495 spawn_yaw:=-3.13044
 ```
 
 默认开启 Gazebo、RViz、RF2O、ScanTF、slam_toolbox、Nav2、velocity_smoother 和 HGVD。
 
-停止：`bash scripts/kill_all.sh -f`。测试证据位于 log/door_recovery/，该目录被 Git 忽略。
+停止：`bash scripts/helper/kill_all.sh -f`。测试证据位于 log/door_recovery/，该目录被 Git 忽略。

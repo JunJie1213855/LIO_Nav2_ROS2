@@ -18,7 +18,7 @@ mpc_critics、local_planner、recovery_behaviors 划分源码，便于维护，�
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/build_dddmr_humble.bash
+bash scripts/build/build_dddmr_humble.bash
 source /opt/ros/humble/setup.bash
 source install_dddmr/setup.bash
 ```

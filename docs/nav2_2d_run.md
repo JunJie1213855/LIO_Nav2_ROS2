@@ -70,10 +70,10 @@ docker exec lio_nav2 bash -c "
 xhost +local:docker
 
 # 默认室内场景 indoor_2d
-docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/nav2_2d_sim.sh"
+docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/2dslam/nav2_carto_2dlidar_sim.sh"
 
 # 可选：指定其他世界（如 test_world）
-docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/nav2_2d_sim.sh test_world"
+docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/2dslam/nav2_carto_2dlidar_sim.sh test_world"
 ```
 
 ### 3.2 tmux 窗口
@@ -193,7 +193,7 @@ docker exec lio_nav2 bash -c "source /ws/install/setup.bash && \
 | `src/bringup/nav2_planner_bringup/launch/cartographer_2d_launch.py` | Cartographer 启动（cartographer_node + occupancy_grid_node） |
 | `src/bringup/nav2_planner_bringup/launch/nav2_online_launch.py` | Nav2 在线导航（无 map_server/AMCL） |
 | `src/bringup/nav2_planner_bringup/config/nav2_params.yaml` | Nav2 参数（footprint/tolerance 已适配 2D 小车） |
-| `scripts/nav2_2d_sim.sh` | 一键启动脚本（可选世界参数） |
+| `scripts/2dslam/nav2_carto_2dlidar_sim.sh` | 一键启动脚本（可选世界参数） |
 
 ---
 
@@ -206,7 +206,7 @@ docker exec lio_nav2 bash -c "source /opt/ros/humble/setup.bash && cd /ws && \
 
 # 运行
 xhost +local:docker
-docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/nav2_2d_sim.sh"
+docker exec -it lio_nav2 bash -c "cd /ws && bash scripts/2dslam/nav2_carto_2dlidar_sim.sh"
 
 # 查看
 docker exec -it lio_nav2 tmux attach -t nav2_2d

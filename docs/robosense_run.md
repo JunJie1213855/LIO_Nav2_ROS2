@@ -68,7 +68,7 @@ flowchart LR
 
 ```bash
 source install/setup.bash
-./scripts/robo_mapping_real.sh
+./scripts/roboairy/robo_mapping_airy_bag.sh
 ```
 
 脚本用 gnome-terminal 打开窗口：`FAST-LIO` → `lio_interface` → `机器人描述` → `sensor_scan_generation` → `3d点云转2d` → `slam_toolbox`。
@@ -77,8 +77,8 @@ source install/setup.bash
 
 ```bash
 source install/setup.bash
-./scripts/save_map.sh    # 2D 栅格地图（.pgm + .yaml）
-./scripts/save_pcd.sh     # 3D 点云地图（.pcd，导航时 KISS-Matcher 用）
+./scripts/helper/save_map.sh    # 2D 栅格地图（.pgm + .yaml）
+./scripts/helper/save_pcd.sh     # 3D 点云地图（.pcd，导航时 KISS-Matcher 用）
 ```
 
 **换用 Cartographer 建图：**
@@ -103,7 +103,7 @@ ros2 run cartographer_ros cartographer_pbstream_to_ros_map \
 
 ```bash
 source install/setup.bash
-./scripts/robo_nav2_real.sh
+./scripts/roboairy/robo_nav2_airy_bag.sh
 ```
 
 脚本打开窗口：`FAST-LIO` → `lio_interface` → `机器人描述` → `sensor_scan_generation` → `3d点云转2d` → `KISS+GICP` → `Nav2`。
@@ -112,8 +112,8 @@ source install/setup.bash
 
 | 文件 | 用途 | 来源 |
 |------|------|------|
-| `.pgm` + `.yaml` | Nav2 map_server 静态地图 | `save_map.sh` / `pbstream_to_ros_map` |
-| `.pcd`（`dense_map.pcd`） | KISS-Matcher 全局重定位 | `save_pcd.sh` |
+| `.pgm` + `.yaml` | Nav2 map_server 静态地图 | `helper/save_map.sh` / `pbstream_to_ros_map` |
+| `.pcd`（`dense_map.pcd`） | KISS-Matcher 全局重定位 | `helper/save_pcd.sh` |
 
 **换用 Cartographer 纯定位：** 编辑脚本，把 KISS-Matcher 那行替换为：
 ```bash
@@ -155,11 +155,11 @@ docker exec lio_nav2 bash -c "
 
 ### 4.2 方案 A: SLAM Toolbox 建图
 
-> **⚠️ 注意：`robo_mapping_real_docker.sh` 里 `bag播放` 窗口被注释掉了**（第 50-53 行），脚本只负责启动节点，**数据需要手动播放**，否则所有节点空转。
+> **⚠️ 注意：`roboairy/robo_mapping_airy_bag.sh` 里 `bag播放` 窗口被注释掉了**（第 50-53 行），脚本只负责启动节点，**数据需要手动播放**，否则所有节点空转。
 
 ```bash
 # 1. 启动建图节点（FAST-LIO / robot_desc / lio_if / sensor / pc2laser / slam_toolbox / RViz）
-docker exec -it lio_nav2 /ws/scripts/robo_mapping_real_docker.sh
+docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_airy_bag.sh
 
 # 2. 播放 bag 数据（--clock 发布 /clock 仿真时钟，配合各节点 use_sim_time:=true；换数据改路径即可）
 docker exec lio_nav2 bash -c 'source /opt/ros/humble/setup.bash && cd /ws && \
@@ -201,7 +201,7 @@ docker exec lio_nav2 bash -c 'source /opt/ros/humble/setup.bash && \
   timeout 20 ros2 service call /map_save std_srvs/srv/Trigger'
 
 # 2D 栅格地图（SLAM Toolbox → map_saver → .pgm + .yaml）
-docker exec lio_nav2 bash -c 'cd /ws && source install/setup.bash && /ws/scripts/save_map.sh'
+docker exec lio_nav2 bash -c 'cd /ws && source install/setup.bash && /ws/scripts/helper/save_map.sh'
 ```
 
 > 3D 点云保存后需确认落盘位置，见下方 **路径问题**。
@@ -220,7 +220,7 @@ map_file_path: /ws/src/bringup/nav2_planner_bringup/pcd/robo_map.pcd
 
 ```bash
 # 启动
-docker exec -it lio_nav2 /ws/scripts/robo_mapping_carto_docker.sh
+docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_carto_airy_bag.sh
 
 # 查看输出
 docker exec -it lio_nav2 tmux attach -t robo_mapping_carto
@@ -263,14 +263,14 @@ docker exec lio_nav2 bash -c "
 
 | 文件 | 来源 | 用途 |
 |------|------|------|
-| `.pgm` + `.yaml` | `save_map.sh` | Nav2 map_server 静态地图 |
-| `dense_map.pcd` | `save_pcd.sh` | KISS-Matcher 全局重定位先验地图 |
+| `.pgm` + `.yaml` | `helper/save_map.sh` | Nav2 map_server 静态地图 |
+| `dense_map.pcd` | `helper/save_pcd.sh` | KISS-Matcher 全局重定位先验地图 |
 
 > 导航前确认 `my_nav2_launch.py` 中 `map_yaml_file` 指向正确的 `.yaml` 文件。
 
 ```bash
 # 启动
-docker exec -it lio_nav2 /ws/scripts/robo_nav2_real_docker.sh /dataset/robosense/nav1
+docker exec -it lio_nav2 /ws/scripts/roboairy/robo_nav2_airy_bag.sh /dataset/robosense/nav1
 
 # 查看输出
 docker exec -it lio_nav2 tmux attach -t robo_nav2
@@ -317,20 +317,20 @@ tmux 窗口：
 
 | 场景 | 命令 |
 |------|------|
-| 实机建图（SLAM Toolbox） | `./scripts/robo_mapping_real.sh` |
-| 实机导航（KISS-Matcher） | `./scripts/robo_nav2_real.sh` |
-| Docker 建图（FAST-LIO） | `docker exec -it lio_nav2 /ws/scripts/robo_mapping_real_docker.sh` |
-| Docker 建图（Point-LIO） | `docker exec -it lio_nav2 /ws/scripts/robo_mapping_pointlio_docker.sh` |
-| Docker 建图（Super-LIO） | `docker exec -it lio_nav2 /ws/scripts/robo_mapping_superlio_docker.sh` |
-| Docker 建图（Cartographer） | `docker exec -it lio_nav2 /ws/scripts/robo_mapping_carto_docker.sh` |
-| Docker 导航（KISS-Matcher） | `docker exec -it lio_nav2 /ws/scripts/robo_nav2_real_docker.sh` |
+| 实机建图（SLAM Toolbox） | `./scripts/roboairy/robo_mapping_airy_bag.sh` |
+| 实机导航（KISS-Matcher） | `./scripts/roboairy/robo_nav2_airy_bag.sh` |
+| Docker 建图（FAST-LIO） | `docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_airy_bag.sh` |
+| Docker 建图（Point-LIO） | `docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_pointlio_airy_bag.sh` |
+| Docker 建图（Super-LIO） | `docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_superlio_airy_bag.sh` |
+| Docker 建图（Cartographer） | `docker exec -it lio_nav2 /ws/scripts/roboairy/robo_mapping_carto_airy_bag.sh` |
+| Docker 导航（KISS-Matcher） | `docker exec -it lio_nav2 /ws/scripts/roboairy/robo_nav2_airy_bag.sh` |
 
 | Docker 脚本 | 会话 | 里程计 | 建图 |
 |------------|------|--------|------|
-| `robo_mapping_real_docker.sh` | `robo_mapping` | FAST-LIO | SLAM Toolbox |
-| `robo_mapping_superlio_docker.sh` | `robo_mapping_superlio` | Super-LIO | SLAM Toolbox |
-| `robo_mapping_carto_docker.sh` | `robo_mapping_carto` | FAST-LIO | Cartographer |
-| `robo_nav2_real_docker.sh` | `robo_nav2` | FAST-LIO | KISS-Matcher + Nav2 |
+| `roboairy/robo_mapping_airy_bag.sh` | `robo_mapping` | FAST-LIO | SLAM Toolbox |
+| `roboairy/robo_mapping_superlio_airy_bag.sh` | `robo_mapping_superlio` | Super-LIO | SLAM Toolbox |
+| `roboairy/robo_mapping_carto_airy_bag.sh` | `robo_mapping_carto` | FAST-LIO | Cartographer |
+| `roboairy/robo_nav2_airy_bag.sh` | `robo_nav2` | FAST-LIO | KISS-Matcher + Nav2 |
 
 ---
 

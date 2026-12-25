@@ -299,4 +299,4 @@ ros2 launch sensor_scan_generation sensor_scan_generation_launch.py use_sim_time
 | ① | `lio_interface` | camera_init → odom 坐标系对齐 |
 | ② | `sensor_scan_generation` | odom → base_footprint 换算 + 发布 `/odom` 和 TF |
 
-两者必须同时运行。`mapping_sim.sh` / `nav2_sim.sh` 中按正确顺序启动。
+两者必须同时运行。`2dslam/mapping_mid360_sim.sh` / `2dslam/nav2_mid360_sim.sh` 中按正确顺序启动。

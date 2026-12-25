@@ -1,6 +1,6 @@
 # FAR + LIO 仿真：局部避障参数
 
-`scripts/exploration_far_sim.sh` 启动 FAR 全局规划器及 `far_local_planner` 局部控制器。
+`scripts/2dslam/exploration_far_mid360_sim.sh` 启动 FAR 全局规划器及 `far_local_planner` 局部控制器。
 本文介绍局部控制器的车体尺寸、安全余量和减速参数。
 
 ## 参数实际配置位置

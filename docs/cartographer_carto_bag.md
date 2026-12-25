@@ -1,8 +1,10 @@
-# Cartographer 建图 — `mapping_carto_bag.sh`
+# Cartographer 建图 — `2dslam/mapping_carto_2dlidar_bag.sh`
+
+> 传感器标识 `2dlidar`：直接使用 bag 中的二维水平多回波激光数据（`horizontal_laser_2d`）和 IMU，属于二维雷达直接建图；不经过三维点云切层投影。
 
 在 WSL2 Ubuntu 22.04.5 LTS / ROS 2 Humble 中，用安装的 Cartographer（`cartographer_ros`）
 对 `D:\dataset\SLAM\cartographer`（WSL：`/mnt/d/dataset/SLAM/cartographer`）的三个 bag 建图。
-这是与 `mapping_rf2o_bag.sh`（RF2O + slam_toolbox）并列的第二种离线建图入口；两者输出目录完全分开。
+这是与 `2dslam/mapping_rf2o_2dlidar_bag.sh`（RF2O + slam_toolbox）并列的第二种离线建图入口；两者输出目录完全分开。
 
 ## 1. 与 RF2O 版的区别
 
@@ -47,8 +49,8 @@ WSL 工作空间 `/home/ros/rosws/LIO_Nav2_ROS2` 内：
 
 | 文件 | 说明 |
 |---|---|
-| `scripts/mapping_carto_bag.sh` | 主启动脚本：校验 bag、tmux 编排 `Cartographer` / `RViz` / `Bag` 三个窗口 |
-| `scripts/cartographer_mapping_play_and_save.sh` | Bag 窗口助手：回放、正常结束后调 Cartographer 服务写 pbstream、离线导图 |
+| `scripts/2dslam/mapping_carto_2dlidar_bag.sh` | 主启动脚本：校验 bag、tmux 编排 `Cartographer` / `RViz` / `Bag` 三个窗口 |
+| `scripts/helper/mapping_carto_2dlidar_bag_play_and_save.sh` | Bag 窗口助手：回放、正常结束后调 Cartographer 服务写 pbstream、离线导图 |
 | `src/tools/cartographer_bag_tools/rviz/cartographer_bag_carto.rviz` | 新 RViz 配置：Cartographer `/map`、匹配点云 `/scan_matched_points2`、RobotModel、TF |
 | `docs/cartographer_carto_bag.md` | 本文档 |
 
@@ -59,9 +61,9 @@ WSL 工作空间 `/home/ros/rosws/LIO_Nav2_ROS2` 内：
 
 ```bash
 cd /home/ros/rosws/LIO_Nav2_ROS2
-bash scripts/mapping_carto_bag.sh b0-2014-07-11-10-58-16
+bash scripts/2dslam/mapping_carto_2dlidar_bag.sh b0-2014-07-11-10-58-16
 tmux attach -t mapping_carto_bag     # Ctrl-b n/p 切换 Cartographer/RViz/Bag；Ctrl-b d 脱离
-bash scripts/mapping_carto_bag.sh --stop   # 仅关闭本脚本的 tmux 会话
+bash scripts/2dslam/mapping_carto_2dlidar_bag.sh --stop   # 仅关闭本脚本的 tmux 会话
 ```
 
 主脚本沿用 `key:=value` 风格：

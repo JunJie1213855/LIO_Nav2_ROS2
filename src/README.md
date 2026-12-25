@@ -74,11 +74,11 @@ src/
 
 ```bash
 source /opt/ros/humble/setup.bash
-MAKEFLAGS="-j2" ./scripts/build.sh --cmake-clean-cache
+MAKEFLAGS="-j2" ./scripts/build/build.sh --cmake-clean-cache
 source install/setup.bash
 ```
 
-之后可继续使用 `./scripts/build.sh`。默认重定位入口为
+之后可继续使用 `./scripts/build/build.sh`。默认重定位入口为
 `ros2 launch relocalization global_kiss_matcher_relocalization_launch.py`。资源文件优先通过 ROS 包索引定位，新增脚本避免硬编码源码目录。
 
 包发现检查：

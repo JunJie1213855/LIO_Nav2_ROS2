@@ -298,4 +298,4 @@ rviz2  # 查看 /map topic
 3. 两种方案都只影响输出点云，不影响 FAST-LIO 三维建图质量。
 4. Airy 本身 FOV 为 120°，`angle_min/max` 建议保持 `-pi ~ +pi`。
 5. 如果将来重新标定 `extrinsic_R` 使 Z 轴不翻转（第三行改为 `[0, 0, 1]`），两种方案都无需使用。
-6. 统一关闭：`./scripts/kill_all.sh` 自动识别并关闭所有节点（含 `airy_unflip.py`）。
+6. 统一关闭：`./scripts/helper/kill_all.sh` 自动识别并关闭所有节点（含 `airy_unflip.py`）。

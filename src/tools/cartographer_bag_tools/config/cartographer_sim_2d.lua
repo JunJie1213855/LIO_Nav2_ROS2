@@ -30,7 +30,7 @@ options = {
   publish_frame_projected_to_2d = false,
   use_pose_extrapolator = true,
   -- /odom_sim（Gazebo diff_drive 轮式里程计）作为运动先验；不是 Cartographer 自己发布的 /odom。
-  use_odometry = true,
+  use_odometry = false,
   use_nav_sat = false,
   use_landmarks = false,
   num_laser_scans = 1,
